@@ -1,0 +1,100 @@
+body {
+  background:
+    radial-gradient(ellipse at 48% 10%, #2d302e, transparent 65%), #111417;
+  overflow-wrap: anywhere;
+}
+header {
+  background: linear-gradient(110deg, #30271f, #141619 55%);
+  border-bottom: 3px double #816841;
+}
+h2 {
+  margin: 10px 0 16px;
+}
+button {
+  min-height: 44px;
+}
+button:focus-visible {
+  outline: 2px solid #f8cf87;
+}
+section,
+aside,
+nav {
+  min-width: 0;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.badge {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  padding: 6px;
+  background: linear-gradient(120deg, #292b2b, #191c20);
+  border-color: #514632;
+}
+.badge small {
+  display: block;
+  margin-top: 4px;
+}
+.right .badge {
+  margin: 8px 0;
+}
+.badge svg {
+  width: 46px;
+  flex: none;
+}
+.portrait {
+  border-radius: 50% 50% 4px 4px;
+  border: 1px solid #c5a574;
+}
+.folio {
+  background: linear-gradient(135deg, #363026, #181c21 54%);
+  border: 4px double #816841;
+  padding: clamp(12px, 2vw, 26px);
+  box-shadow: 0 12px 30px #0003;
+}
+.profile {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 5%;
+  align-items: center;
+}
+.profile svg {
+  width: 100%;
+  max-width: 205px;
+  justify-self: center;
+}
+.profile svg:not(.portrait) {
+  max-width: 145px;
+  padding: 12%;
+  background: radial-gradient(#484136, #13161a);
+  border: 1px solid #756044;
+  border-radius: 50%;
+}
+.memories {
+  max-height: 240px;
+  overflow: auto;
+}
+@media (max-width: 520px) {
+  .roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .badge {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .badge svg {
+    width: 34px;
+  }
+  .profile h2 {
+    font-size: 20px;
+  }
+  nav {
+    padding-bottom: 6px;
+  }
+}
