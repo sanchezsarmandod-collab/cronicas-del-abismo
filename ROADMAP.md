@@ -1,37 +1,33 @@
-# Alfa 0.4 · Alcance de la simulación
+# Crónicas del Abismo · Hoja de ruta común
+
+El juego es un motor de vida y RPG sin historia obligatoria. Aethrion es un escenario opcional. Cada entrega debe conservar el progreso, probar la importación y documentar las diferencias entre escenarios. Los números indican objetivos de trabajo. Las funciones adelantadas no cierran una fase por sí solas.
+
+| Fase | Ya se puede probar | Criterios pendientes para cerrar |
+| --- | --- | --- |
+| 0.3 · Campañas | Menú, guardados separados, azar, creador, semillas, atlas y antecedentes | Conservar las pruebas de aislamiento y compatibilidad en cada versión. |
+| 0.4 · Geografía | Mapas locales, rutas por etapas, parajes, encuentros y envíos | Planos variados con zoom, ríos, relieve y fronteras, navegación, más edificios y rutas alternativas. |
+| 0.5 · Edificios y vida | Dos salas por edificio, responsables, ocupación por hora, compra y venta, vivienda, puesto, riesgo regional y noticias | Interiores espaciales, aforos, propietarios con cuentas, empleados por turnos, mobiliario utilizable, existencias y obras. |
+| 0.6 · Habitantes | Retratos por semilla, edad adulta, tres rasgos, parentesco básico, recuerdos, horarios y afinidad entre vecinos | Recorridos continuos, decisiones por necesidades, profesiones, conocimiento local, ocho dimensiones sociales y conversaciones iniciadas por NPC en mundos generados. |
+| 0.7 · RPG común | Necesidades, progresión, capa, consumibles, receta, desafío d20, movimiento, defensa y Chispa | Compartir reglas con Aethrion. Añadir iniciativa, cobertura, resistencias, aliados, magia ampliada, estados, heridas, peso, rareza, durabilidad y más recetas. |
+| 0.8 · Economía y construcción | Precios, retrasos de suministros, patrullas, vivienda y rentas básicas | Simular producción, nóminas, impuestos, construcción, terrenos, contratos, escuelas, salud y justicia con testigos. |
+| 0.9 · Familias y política | Lazos iniciales y respuesta automática del consejo | Envejecimiento, cortejo consentido, matrimonios, divorcio, adopción, hijos, herencia, sucesión, genealogías, facciones, elecciones, diplomacia y guerras. |
+| 0.10 · Narración | Órdenes breves validadas y diagnóstico WebGPU sin descargas | Medir WebLLM en iPad, limitar memoria, validar propuestas contra las reglas, ofrecer conversación libre y alternativa sin modelo. |
+| 1.0 · Estabilidad | Aplicación estática y regresión en Chromium y WebKit | IndexedDB y rescate de partidas, instalación PWA, modo sin red, rendimiento con mundos grandes, accesibilidad, equilibrio y pruebas físicas en Safari. |
+
+## Pruebas de aceptación de la siguiente entrega
+
+1. Elegir un residente, seguir su recorrido entre dos habitaciones y localizarlo después de recargar.
+2. Cerrar un negocio al acabar el turno y comprobar que solo atiende el personal presente.
+3. Hacer que una entrega altere existencias, precios y decisiones del propietario. Repetir con el jugador en otra región.
+4. Exportar, importar y restaurar los estados anteriores sin perder las salas, el historial ni el checkpoint.
+
+## Registro de alcance anterior
+
+### Alfa 0.4 · Alcance de la simulación
 
 Las campañas procedurales tienen dos tipos de plano esquemático, edificios interactivos, residentes con horarios, rutas con nombre y un paraje por localidad. Cada trayecto se resuelve por turnos. El atlas muestra poblaciones y conexiones. Los parajes son excursiones desde cada población. En el mar se explora la orilla.
 
 Los encuentros combinan reglas, tiradas y fragmentos de texto escritos. La demanda comercial surge de los precios de mercados vecinos. Todavía faltan interiores por habitaciones, peatones con trayectorias continuas, planos con trazados variados, hidrografía continua, navegación marítima, generación narrativa abierta y cadenas sociales complejas. Aethrion conserva su motor anterior.
-
-# Crónicas del Abismo · Motor universal
-
-El jugador elige quién es y dónde empieza. Aethrion es un escenario opcional. El motor no exige héroes, poderes, compañeros ni tramas predeterminadas.
-
-## Auditoría previa y dependencia
-
-Al iniciar esta entrega, main seguía en 569171b. El PR #1 (81985a8) añadía vistas, rutinas y validación, pero index.html conservaba una partida global. El validador exigía cuatro identidades concretas, la UI asumía Vareth y el motor de acciones invocaba a Elira y al encapuchado. No había ni menú ni grafo de viajes. Esta rama se apoya en el PR #1 para conservar esas mecánicas. Integrar primero #1 y después esta actualización.
-
-## Alfa 0.3 · Estado real
-
-| Área | Disponible | Próximo criterio de entrega |
-| --- | --- | --- |
-| Campañas | Nueva, continuar, listar, duplicar, eliminar con confirmación, importar como copia y exportar. Texto ajustable en el atlas. | Añadir nombres editables, búsqueda y gestión de cuotas. Migrar a IndexedDB con recuperación ante fallos. |
-| Escenarios | Aethrion acepta guardados y checkpoints 0.1 y 0.2. Generación manual o al azar. | Extraer gradualmente reglas reutilizables del escenario original, conservando las pruebas. |
-| Creación | Identidad libre, edad, género, aspecto, raza, subraza, cultura, religión, clase, profesión opcional, rasgos, herencia, fuerza, ingenio, talentos, habilidades, familia, economía, historia, vínculo, dinero, objetos, compañero, nacimiento e inicio. Azar y edición. | Dar efectos a todos los campos y modelar relaciones múltiples, equipo, compañeros autónomos y apariencia procedural. |
-| Geografía | Grafo reproducible de 9, 16 o 25 localidades, rutas bidireccionales y mapa SVG. Cinco terrenos posibles con clima, recurso, cultura, coste de viaje y precio. | Relieve continuo, continentes, islas, mares, ríos, cuencas, aldeas, ciudades, fronteras naturales, redes comerciales, mazmorras, ruinas y puntos de interés. |
-| Sociedad | Reinos por franjas, imperio o ciudades libres. Religiones locales, parentesco simple, oficios y confianza. Historia de 0, 10, 30 o 100 años con pactos o disputas entre vecinos, precios, recuerdos y rivalidades. | Facciones, gobernantes, dinastías, guerras, diplomacia, impuestos, producción y consumo. Simular generaciones, biografías, testigos, necesidades y rutinas fuera de pantalla. |
-| Vida y reglas | Viaje con riesgo d20, conversación, trabajo, descanso, diario, checkpoint o muerte permanente. | Llevar al motor común combate táctico, inventario utilizable, magia, progresión y autonomía. Hoy esas mecánicas avanzadas pertenecen a Aethrion. |
-| Narrativa | Texto local por reglas. Ritmo, ambientación y frecuencia de señales mágicas configurables. | Acciones libres, intenciones validadas, WebLLM opcional y alternativa sin modelo. |
-| Plataforma | Cliente estático compatible con subdirectorios. Pruebas Chromium y WebKit. | Verificar Safari en iPad físico y publicación en Pages. Implementar PWA, pruebas sin conexión y migraciones versionadas. |
-
-## Orden de las siguientes fases
-
-1. Consolidar la persistencia y compartir reglas entre escenarios. Extender pruebas a importaciones de versiones futuras, dispositivos físicos, espacio agotado y varias pestañas.
-2. Ampliar la geografía y su influencia en política, economía, transporte y cultura. Añadir criaturas, especies, ecosistemas, estaciones, clima dinámico y recursos agotables.
-3. Integrar vida cotidiana, comercio, profesiones, investigación, salud, vivienda, justicia, relaciones multidimensionales y simulación histórica por regiones.
-4. Completar combate, fabricación, arte visual, familias, romances consentidos, adopción, educación, envejecimiento, herencia, genealogía y sucesión libre.
-5. Evaluar modelos locales, mejorar la narrativa sin IA y preparar instalación PWA.
 
 ## Auditoría de 0.1 (569171b)
 

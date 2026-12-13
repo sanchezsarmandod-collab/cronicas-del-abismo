@@ -130,9 +130,19 @@ with sync_playwright() as pw:
             def decline():
                 if state()["state"].get("event"):
                     do("pass")
-            do("enter:1")
+            tab.fill('#intent input','Entrar en el mercado')
+            tab.locator('#intent button').tap()
             decline()
             assert state()["state"]["building"]==1
+            do("room:1")
+            assert state()["state"]["room"]==1
+            do("enter:3")
+            decline()
+            do("challenge")
+            tab.reload()
+            do("continue")
+            do("leave")
+            assert "battle" not in state()["state"]
             do("trail")
             during=state()
             tab.reload()
