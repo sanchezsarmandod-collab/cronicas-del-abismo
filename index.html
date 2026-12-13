@@ -1,12 +1,947 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crónicas del Abismo</title><style>
-*{box-sizing:border-box}body{margin:0;background:#141719;color:#e5decc;font:16px Georgia,serif}header{padding:18px 24px;border-bottom:1px solid #6b593e;display:flex;justify-content:space-between;align-items:center}h1,h2,h3{color:#d7b983;font-weight:normal}h1{font-size:24px;margin:0;letter-spacing:2px}small,.muted{color:#aaa89e}button,input,textarea,select{font:inherit;color:inherit;background:#24282a;border:1px solid #615844;border-radius:5px;padding:10px}button{cursor:pointer}button:hover,button.active{background:#4a4031;border-color:#c8a96e}button:disabled{opacity:.4;cursor:default}main{display:grid;grid-template-columns:210px minmax(0,1fr) 240px;min-height:85vh}aside,section{padding:20px}aside{background:#1b1e20;border-right:1px solid #39382f}.right{border-right:0;border-left:1px solid #39382f}nav{display:grid;gap:6px}.bar{height:7px;background:#383a39;border-radius:6px;margin:6px 0 13px;overflow:hidden}.bar i{display:block;height:100%}.entry{padding:12px 0;border-bottom:1px solid #39382f;line-height:1.55}.tag{display:inline-block;padding:5px 8px;margin:4px;border:1px solid #75674d;background:#303329;border-radius:4px;font-size:13px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.log{max-height:53vh;overflow:auto;padding-right:8px;scroll-behavior:smooth}.log p{line-height:1.65;white-space:pre-wrap}.log .you{color:#b1c4d7}.log .npc{color:#e3c28c}.log .system{color:#9da99b;font-size:13px}textarea{width:100%;min-height:75px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{padding:12px;border:1px solid #464439;background:#202426}footer{padding:12px 24px;color:#a6a293;font:12px sans-serif;border-top:1px solid #39382f}@media(max-width:850px){main{grid-template-columns:155px 1fr}.right{grid-column:1/-1;border-top:1px solid #39382f}.right .entry{display:inline-block;margin-right:20px}aside,section{padding:12px}}@media(max-width:520px){main{display:block}nav{display:flex;overflow:auto}nav button{white-space:nowrap}.grid{grid-template-columns:repeat(2,1fr)}header{display:block}h1{font-size:20px}.log{max-height:50vh}}
-</style><header><h1>✧ CRÓNICAS DEL ABISMO</h1><small id="clock"></small></header><main><aside><div id="stats"></div><nav id="nav"></nav></aside><section id="panel"></section><aside class="right" id="right"></aside></main><footer>ALFA 0.1 · Motor local por turnos · Narrativa procedural sin LLM · Sin servidor de juego</footer><input type="file" id="file" accept="application/json" hidden><script>
-const initial={"world": {"name": "Aethrion", "calendar": {"year": 847, "month": "Ceniza", "day": 17, "hour": 21, "minute": 47}, "regions": [{"name": "Valdren", "position": "centro", "description": "Monarquía humana; capital Vareth; sucesión incierta."}, {"name": "Eiraveth", "position": "oeste", "description": "Bosques antiguos y comunidades élficas; fronteras restringidas."}, {"name": "Khar-Dûm", "position": "norte", "description": "Ciudades fortificadas, clanes y minas de montaña."}, {"name": "Liga de las Nueve Ciudades", "position": "este", "description": "Puertos mercantiles y repúblicas rivales."}, {"name": "Tierras de Nhal", "position": "sur", "description": "Ruinas, caravanas y anomalías arcanas."}], "location": {"region": "Valdren", "city": "Vareth", "district": "Distrito antiguo", "site": "Taberna del Cuervo Ciego", "weather": "lluvia intensa"}, "public_factions": ["Corona de Valdren", "Orden del Sol Blanco", "Círculo de los Nueve", "Liga Mercante", "Mano de Ceniza"], "public_rumors": ["El rey Aldren IV lleva semanas sin aparecer en público.", "Han aumentado las inspecciones de viajeros en Vareth.", "Se discute un alza del precio del grano."]}, "player": {"name": "Diego", "age": 19, "race": "Humano", "class": "Hechicero del Vacío Primordial", "level": 1, "xp": 0, "next_xp": 300, "attributes": {"Fuerza": 8, "Destreza": 13, "Constitución": 12, "Inteligencia": 16, "Sabiduría": 14, "Carisma": 17, "Percepción": 14, "Voluntad": 16, "Suerte": 10}, "hp": 24, "hp_max": 24, "mana": 40, "mana_max": 40, "stamina": 30, "stamina_max": 30, "defense": 12, "gold": 50, "conditions": [], "seals_open": 0, "seals_total": 7, "proficiencies": ["arcana", "investigacion", "persuasion", "ataques de hechizo", "daga"], "spells": [{"name": "Descarga del vacío", "mana": 5, "damage": "1d10+3", "range_m": 18, "action": "attack"}, {"name": "Escudo arcano", "mana": 8, "effect": "+3 defense", "duration_rounds": 2, "action": "action"}, {"name": "Vínculo abisal", "mana": 10, "effect": "minor shadow summons, HP 6 defense 11 attack +3 damage 1d4, acts after Diego", "duration_rounds": 3, "action": "action"}, {"name": "Mano espectral", "mana": 2, "range_m": 9, "max_kg": 2, "duration": "1 min"}, {"name": "Ojos del Origen", "mana": 4, "effect": "examine magical traces; check if uncertain", "range_m": 9}, {"name": "Chispa umbría", "mana": 0, "damage": "1d4", "range_m": 12, "action": "attack"}], "inventory": [{"name": "Bastón de madera negra", "qty": 1}, {"name": "Túnica de viajero", "qty": 1}, {"name": "Grimorio deteriorado", "qty": 1}, {"name": "Daga de hierro", "qty": 1}, {"name": "Poción de curación", "qty": 2}, {"name": "Poción de maná", "qty": 1}, {"name": "Amuleto de familia adoptiva", "qty": 1}, {"name": "Mochila de cuero", "qty": 1}, {"name": "Ración diaria", "qty": 3}, {"name": "Agua para un día", "qty": 1}, {"name": "Manta", "qty": 1}], "equipment": ["Bastón de madera negra", "Túnica de viajero"], "known_backstory": "Eclipse de tres días; dinastía anterior a los reinos; familia adoptiva asesinada por la Orden del Sol Blanco; siete sellos cerrados; pacto de almas con Nocthar."}, "companion": {"name": "Nocthar", "species": "Dragón abisal primordial", "form": "juvenil", "level": 1, "hp": 16, "hp_max": 16, "energy": 20, "energy_max": 20, "defense": 13, "movement_m": 9, "attacks": [{"name": "mordisco", "bonus": 3, "damage": "1d4+1"}, {"name": "aliento de sombra", "energy": 4, "bonus": 4, "damage": "1d6", "range_m": 6}], "communication": "telepatia privada", "bond": "pacto de almas", "personality": ["orgulloso", "sarcastico", "territorial", "curioso", "desconfia de sacerdotes"]}, "journal": [{"time": "847 Ceniza 17 21:47", "entry": "Llegada a la taberna del Cuervo Ciego. Elira se acerca y pregunta si Diego es el hechicero; un hombre con capa mojada entra."}], "quests": [], "known_npcs": [{"name": "Elira", "known": "Desconocida que aborda a Diego en la taberna; dice que tres hombres preguntan por él."}, {"name": "Bram", "known": "Tabernero del Cuervo Ciego; conoce a Elira."}], "dice_log": [], "turn": 0, "scene": "Elira se sienta, coloca una bolsa de cuero en la mesa y advierte de un hombre que acaba de entrar; Nocthar permanece bajo la capa de Diego."}; const clone=x=>JSON.parse(JSON.stringify(x));const key='cda-local-alpha-1';
-const people=[{id:'elira',name:'Elira Voss',age:25,job:'Exploradora',traits:['Ambiciosa','Valiente','Desconfiada'],trust:15,affection:0,respect:10,goal:'Investigar a los desconocidos',place:'Taberna del Cuervo Ciego',mem:[],family:[]},{id:'bram',name:'Bram',age:48,job:'Tabernero',traits:['Pragmático','Trabajador','Hospitalario'],trust:10,affection:0,respect:5,goal:'Mantener su negocio',place:'Taberna del Cuervo Ciego',mem:[],family:[]},{id:'nocthar',name:'Nocthar',age:null,job:'Dragón abisal',traits:['Orgulloso','Sarcástico','Curioso'],trust:75,affection:45,respect:30,goal:'Proteger el pacto',place:'Contigo',mem:[],family:[]},{id:'stranger',name:'Hombre encapuchado',age:null,job:'Desconocido',traits:['Reservado'],trust:0,affection:0,respect:0,goal:'Buscar información',place:'Taberna del Cuervo Ciego',mem:[],family:[]}];
-function fresh(){return {schema:1,s:clone(initial),people:clone(people),elapsed:0,log:[{type:'story',text:'La lluvia golpea las ventanas del Cuervo Ciego. Elira deja una bolsa de cuero sobre tu mesa. Un hombre encapuchado acaba de entrar.'},{type:'npc',text:'Elira — Bueno, desconocido. ¿Tienes nombre o también es un secreto?'}],family:[],properties:[],hunger:0,fatigue:0,market:2,politics:0,combat:null,selected:'elira',location:'Taberna del Cuervo Ciego',lastEvent:0}}let g=fresh(),storage=true;try{let v=localStorage.getItem(key);if(v){let z=JSON.parse(v);if(z.schema===1)g=z}}catch(e){storage=false}let page='Aventura';const $=id=>document.getElementById(id);const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const p=()=>g.s.player;const log=(text,type='story')=>g.log.push({text,type});const die=n=>{let a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n+1};function roll(b,dc,label){let r=die(20);g.s.dice_log.push({turn:g.s.turn,label,r,b,dc});log(`${label}: d20 (${r}) + ${b} = ${r+b} / ${dc}`,'system');return r+b>=dc}function save(){try{localStorage.setItem(key,JSON.stringify(g));storage=true}catch(e){storage=false}}function time(){let t=21*60+47+g.elapsed;return `${847+Math.floor((16+Math.floor(t/1440))/360)} EC · Día ${1+(16+Math.floor(t/1440))%360} · ${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`}
-function advance(m){let before=g.elapsed;g.elapsed+=m;g.s.turn++;g.hunger=Math.min(100,g.hunger+m/12);g.fatigue=Math.min(100,g.fatigue+m/18);let n=Math.floor(g.elapsed/60)-Math.floor(before/60);for(let i=0;i<n;i++){g.politics++;if(g.politics%6===0)g.market=Math.max(1,Math.min(8,g.market+die(3)-2));}if(g.elapsed-g.lastEvent>=5&&g.location==='Taberna del Cuervo Ciego'){g.lastEvent=g.elapsed;let e=die(4);if(e===1)log('Bram — ¿Vas a pedir algo o estás esperando a alguien?','npc');if(e===2)log('Nocthar — Ese hombre lleva demasiado tiempo observándonos.','npc');if(e===3&&g.people[3].place===g.location){g.people[3].place='Calle';log('El encapuchado termina su bebida y sale a la calle.')}if(e===4)log('Elira — Si necesitas ayuda, conozco bastante bien esta ciudad.','npc');}save()}
-function action(text){text=text.trim();if(!text)return;log(text,'you');let q=text.toLowerCase();let e=g.people[0];if(/me llamo|soy diego|mi nombre/.test(q)){e.trust+=8;e.mem.push('Diego se presentó por su nombre.');log('Elira — Diego, entonces. Encantada. ¿Sabes quién podría estar buscándote?','npc');advance(1)}else if(/bolsa/.test(q)){log('Dentro de la bolsa encuentras un pequeño sello de cera blanca, partido en dos. Elira dice que lo recogió cerca de la puerta.');if(!p().inventory.some(i=>i.name==='Sello de cera blanca'))p().inventory.push({name:'Sello de cera blanca',qty:1});advance(1)}else if(/encapuchado|hombres|buscan/.test(q)){let ok=roll(4,12,'Percepción');log(ok?'Notas un broche solar bajo su capa. Elira murmura que lo vio cerca de la catedral.':'No consigues distinguir sus pertenencias. Elira evita mirarlo directamente.');advance(2)}else if(/comer|comida|pedir|cerveza/.test(q)&&g.location==='Taberna del Cuervo Ciego'){if(p().gold>=g.market){p().gold-=g.market;g.hunger=Math.max(0,g.hunger-30);log('Bram sirve un plato caliente. — Que aproveche.','npc');advance(15)}else log('No tienes suficientes coronas.','system')}else if(/descansar|dormir/.test(q)){if(g.location==='Taberna del Cuervo Ciego'&&p().gold>=4){p().gold-=4;advance(480);p().hp=p().hp_max;p().mana=p().mana_max;p().stamina=p().stamina_max;g.fatigue=0;log('Alquilas una habitación y duermes ocho horas.');checkpoint()}else log('Necesitas un alojamiento seguro y 4 coronas.','system')}else if(/salir|calle/.test(q)){g.location='Calle';log('Sales a los adoquines mojados. La catedral y el mercado quedan a poca distancia.');advance(5)}else if(/taberna|regresar/.test(q)){g.location='Taberna del Cuervo Ciego';log('Regresas al Cuervo Ciego. Bram te saluda con un gesto.');advance(5)}else if(/esperar/.test(q)){advance(15);log('Transcurren quince minutos.')}else if(/entrenar/.test(q)){advance(60);p().xp+=15;log('Practicas tu técnica arcana. +15 EXP.','system')}else if(/hablar|preguntar|elira/.test(q)&&g.location===e.place){let ok=roll(5,12,'Persuasión');e.trust=Math.min(100,e.trust+(ok?5:1));e.mem.push(text);log(ok?'Elira — Puedes confiar en que no trabajo para la Orden. Al menos por ahora.':'Elira — No suelo contar mis asuntos a desconocidos.','npc');advance(2)}else{log('El motor local todavía no interpreta esa acción libre. Prueba una acción del menú o utiliza el puente manual con ChatGPT. No se ha avanzado el tiempo.','system')}level();save();render()}
-function level(){while(p().xp>=p().next_xp){p().level++;p().next_xp+=300*p().level;p().hp_max+=4;p().mana_max+=5;log('¡Nivel '+p().level+'!','system')}}function checkpoint(){try{localStorage.setItem(key+'-checkpoint',JSON.stringify(g))}catch(e){}}function restore(){try{let c=localStorage.getItem(key+'-checkpoint');g=c?JSON.parse(c):fresh()}catch(e){g=fresh()}save();render()}function use(i){let it=p().inventory[i];if(!it||it.qty<1)return;if(it.name.includes('curación'))p().hp=Math.min(p().hp_max,p().hp+die(4)+die(4)+2);else if(it.name.includes('maná'))p().mana=Math.min(p().mana_max,p().mana+10);else if(it.name.includes('Ración'))g.hunger=Math.max(0,g.hunger-40);else return;it.qty--;log('Usas '+it.name,'system');advance(1);render()}
-function startFight(){if(g.combat)return;g.combat={hp:18,dist:12,round:1,shield:0};log('Comienza una práctica de combate contra un autómata arcano.','system');save();render()}function fight(k){let c=g.combat;if(!c)return;let cost=k==='Descarga'?5:k==='Escudo'?8:0;if(p().mana<cost)return;p().mana-=cost;if(k==='Acercarse')c.dist=Math.max(1.5,c.dist-6);else if(k==='Escudo')c.shield=2;else{let melee=k==='Daga';if(melee&&c.dist>1.5)return;let r=die(20),b=melee?3:6;let dmg=0;if(r!==1&&(r===20||r+b>=12)){let sides=k==='Descarga'?10:4;dmg=die(sides)+(r===20?die(sides):0)+(k==='Descarga'?3:melee?1:0)}c.hp-=dmg;log(`${k}: d20 ${r} + ${b}; daño ${dmg}.`,'system')}if(c.hp<=0){g.combat=null;p().xp+=30;log('Autómata derrotado. +30 EXP.','system');level()}else{c.dist=Math.max(1.5,c.dist-6);if(c.dist<=1.5){let r=die(20);if(r+3>=p().defense+(c.shield?3:0)){let d=die(6)+1;p().hp-=d;log('El autómata inflige '+d+' PV.','system')}}c.round++;c.shield=Math.max(0,c.shield-1);if(p().hp<=0){restore();log('Derrota. Se ha restaurado el checkpoint.','system')}}save();render()}
-const pages=['Aventura','Personaje','Inventario','Grimorio','Personajes','Familia','Mundo','Combate','Diario','Guardado'];function btn(t,fn){return `<button data-act="${esc(fn)}">${esc(t)}</button>`}function render(){ $('clock').textContent=time();$('stats').innerHTML=`<h2>${esc(p().name)}</h2><small>Hechicero · Nivel ${p().level}</small>`+[['PV','hp','#a45153'],['PM','mana','#6866bc'],['Energía','stamina','#699574']].map(([t,k,c])=>`<div>${t} ${p()[k]}/${p()[k+'_max']}</div><div class="bar"><i style="width:${100*p()[k]/p()[k+'_max']}%;background:${c}"></i></div>`).join('')+`<p>◈ ${p().gold} coronas</p><small>EXP ${p().xp}/${p().next_xp} · Hambre ${Math.floor(g.hunger)}% · Fatiga ${Math.floor(g.fatigue)}%</small><hr>`;$('nav').innerHTML=pages.map(x=>`<button class="${page===x?'active':''}" data-page="${x}">${x}</button>`).join('');$('right').innerHTML=`<small>UBICACIÓN</small><h3>${esc(g.location)}</h3><small>Vareth · Valdren</small><h3>Personajes presentes</h3>`+g.people.filter(n=>n.place===g.location||n.place==='Contigo').map(n=>`<div class="entry"><button data-npc="${n.id}">${esc(n.name)}</button><br><small>${esc(n.job)}</small></div>`).join('')+`<p class="muted">${storage?'Guardado local disponible':'Almacenamiento no disponible: exporta tu partida'}</p>`;let h='';if(page==='Aventura')h=`<small>CAPÍTULO I</small><h2>Ecos de un pasado olvidado</h2><div class="log" id="log">${g.log.map(x=>`<p class="${esc(x.type)}">${esc(x.text)}</p>`).join('')}</div><div class="actions">${['Me llamo Diego','Examino la bolsa','Pregunto por los hombres','Pedir comida','Esperar','Salir a la calle','Regresar a la taberna','Dormir','Entrenar'].map(t=>btn(t,'action:'+t)).join('')}</div><textarea id="input" placeholder="Escribe una acción o diálogo..."></textarea><div class="actions">${btn('Actuar','send')}</div>`;if(page==='Personaje')h=`<h2>Diego · ${esc(p().class)}</h2><p>${p().age} años · ${esc(p().race)}</p><div class="grid">${Object.entries(p().attributes).map(([k,v])=>`<div class="tile">${esc(k)}<h2>${v}</h2></div>`).join('')}</div><p>${esc(p().known_backstory)}</p><p>Sellos: ${p().seals_open}/7 · Defensa ${p().defense}</p>`;if(page==='Inventario')h='<h2>Inventario</h2>'+p().inventory.filter(x=>x.qty>0).map(x=>`<div class="entry">${esc(x.name)} ×${x.qty} ${/Poción|Ración/.test(x.name)?btn('Usar','use:'+p().inventory.indexOf(x)):''}</div>`).join('');if(page==='Grimorio')h='<h2>Grimorio</h2>'+p().spells.map(x=>`<div class="entry">✧ ${esc(x.name)} · ${x.mana} PM<br><small>${esc(x.damage||x.effect||'Utilidad mágica')}</small></div>`).join('');if(page==='Personajes'){let n=g.people.find(x=>x.id===g.selected)||g.people[0];h=`<h2>Registro de personajes</h2><div class="actions">${g.people.map(x=>`<button data-npc="${x.id}">${esc(x.name)}</button>`).join('')}</div><h2>${esc(n.name)} ${n.age??''}</h2><p>${esc(n.job)}</p>${n.traits.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<h3>Relación percibida</h3>${[['Confianza',n.trust],['Afecto',n.affection],['Respeto',n.respect]].map(([t,v])=>`<p>${t}: ${v<20?'Baja':v<50?'Moderada':'Alta'}</p>`).join('')}<h3>Recuerdos compartidos</h3>${n.mem.map(m=>`<div class="entry">${esc(m)}</div>`).join('')||'<p class="muted">Ninguno registrado.</p>'}<h3>Familia conocida</h3><p>${n.family.map(esc).join(', ')||'Sin información'}</p>`}if(page==='Familia')h='<h2>Casa de Diego</h2><div class="tile">Diego · Fundador<br><small>Sin cónyuge ni descendencia registrados.</small></div><p class="muted">El registro familiar está preparado, pero matrimonio, adopción, nacimiento y herencia aún no están implementados en esta alfa.</p>';if(page==='Mundo')h=`<h2>Aethrion</h2>${g.s.world.regions.map(r=>`<div class="entry"><b>${esc(r.name)}</b><br>${esc(r.description)}</div>`).join('')}<h3>Economía y rumores</h3><p>Precio de comida: ${g.market} coronas · Horas simuladas: ${g.politics}</p>${g.s.world.public_rumors.map(r=>`<p>${esc(r)}</p>`).join('')}`;if(page==='Combate'){let c=g.combat;h='<h2>Campo de entrenamiento</h2>'+(c?`<p>Autómata · ${c.hp}/18 PV · Distancia ${c.dist} m · Ronda ${c.round}</p><div class="actions">${['Descarga','Chispa','Escudo','Acercarse','Daga'].map(t=>btn(t,'fight:'+t)).join('')}</div>`:btn('Iniciar práctica','start'))+'<div class="log">'+g.log.filter(x=>x.type==='system').slice(-12).map(x=>`<p>${esc(x.text)}</p>`).join('')+'</div>'}if(page==='Diario')h='<h2>Diario</h2>'+g.log.map(x=>`<div class="entry">${esc(x.text)}</div>`).join('');if(page==='Guardado')h=`<h2>Guardado y motor narrativo</h2><p>La partida se guarda en este navegador cuando el almacenamiento está disponible. Exporta una copia para conservarla.</p><div class="actions">${btn('Exportar JSON','export')}${btn('Importar JSON','import')}${btn('Restaurar checkpoint','restore')}${btn('Copiar contexto para ChatGPT','bridge')}</div><textarea id="bridge" readonly placeholder="Aquí aparecerá el contexto para intercambiar manualmente con ChatGPT."></textarea><p class="muted">No hay conexión automática con ChatGPT ni un modelo local integrado. El motor procedural admite las acciones indicadas.</p>`;$('panel').innerHTML=h;if($('log'))$('log').scrollTop=$('log').scrollHeight}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.page){page=b.dataset.page;render();return}if(b.dataset.npc){g.selected=b.dataset.npc;page='Personajes';render();return}let a=b.dataset.act;if(!a)return;if(a.startsWith('action:'))action(a.slice(7));else if(a==='send')action($('input').value);else if(a.startsWith('use:'))use(+a.slice(4));else if(a==='start')startFight();else if(a.startsWith('fight:'))fight(a.slice(6));else if(a==='restore'){if(confirm('¿Restaurar el último checkpoint?'))restore()}else if(a==='export'){let blob=new Blob([JSON.stringify(g,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),x=document.createElement('a');x.href=u;x.download='CDA-partida.json';x.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}else if(a==='import')$('file').click();else if(a==='bridge'){$('bridge').value='Continúa esta campaña de Crónicas del Abismo sin decidir por Diego. Estado actual: '+JSON.stringify(g);$('bridge').select();if(navigator.clipboard)navigator.clipboard.writeText($('bridge').value).catch(()=>{})}});$('file').onchange=async e=>{try{let z=JSON.parse(await e.target.files[0].text());if(z.schema!==1||!z.s?.player||!Array.isArray(z.people)||!Array.isArray(z.log)||!Number.isFinite(z.elapsed))throw Error();g=z;save();render()}catch(e){alert('Archivo incompatible o dañado.')} $('file').value=''};save();render();</script></html>
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Crónicas del Abismo</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #141719;
+      color: #e5decc;
+      font:
+        16px Georgia,
+        serif;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid #6b593e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1,
+    h2,
+    h3 {
+      color: #d7b983;
+      font-weight: normal;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0;
+      letter-spacing: 2px;
+    }
+    small,
+    .muted {
+      color: #aaa89e;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #24282a;
+      border: 1px solid #615844;
+      border-radius: 5px;
+      padding: 10px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    button.active {
+      background: #4a4031;
+      border-color: #c8a96e;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) 240px;
+      min-height: 85vh;
+    }
+    aside,
+    section {
+      padding: 20px;
+    }
+    aside {
+      background: #1b1e20;
+      border-right: 1px solid #39382f;
+    }
+    .right {
+      border-right: 0;
+      border-left: 1px solid #39382f;
+    }
+    nav {
+      display: grid;
+      gap: 6px;
+    }
+    .bar {
+      height: 7px;
+      background: #383a39;
+      border-radius: 6px;
+      margin: 6px 0 13px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+    }
+    .entry {
+      padding: 12px 0;
+      border-bottom: 1px solid #39382f;
+      line-height: 1.55;
+    }
+    .tag {
+      display: inline-block;
+      padding: 5px 8px;
+      margin: 4px;
+      border: 1px solid #75674d;
+      background: #303329;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .log {
+      max-height: 53vh;
+      overflow: auto;
+      padding-right: 8px;
+      scroll-behavior: smooth;
+    }
+    .log p {
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .log .you {
+      color: #b1c4d7;
+    }
+    .log .npc {
+      color: #e3c28c;
+    }
+    .log .system {
+      color: #9da99b;
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 75px;
+      resize: vertical;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tile {
+      padding: 12px;
+      border: 1px solid #464439;
+      background: #202426;
+    }
+    footer {
+      padding: 12px 24px;
+      color: #a6a293;
+      font: 12px sans-serif;
+      border-top: 1px solid #39382f;
+    }
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: 155px 1fr;
+      }
+      .right {
+        grid-column: 1/-1;
+        border-top: 1px solid #39382f;
+      }
+      .right .entry {
+        display: inline-block;
+        margin-right: 20px;
+      }
+      aside,
+      section {
+        padding: 12px;
+      }
+    }
+    @media (max-width: 520px) {
+      main {
+        display: block;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+      }
+      nav button {
+        white-space: nowrap;
+      }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      header {
+        display: block;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      .log {
+        max-height: 50vh;
+      }
+    }</style
+  ><link rel="stylesheet" href="court.css" />
+  <header>
+    <h1>✧ CRÓNICAS DEL ABISMO</h1>
+    <small id="clock"></small>
+  </header>
+  <main>
+    <aside>
+      <div id="stats"></div>
+      <nav id="nav"></nav>
+    </aside>
+    <section id="panel"></section>
+    <aside class="right" id="right"></aside>
+  </main>
+  <footer>
+    ALFA 0.2 · Motor local por turnos · Narrativa procedural sin LLM · Sin
+    servidor de juego
+  </footer>
+  <input type="file" id="file" accept="application/json" hidden />
+  <script src="life.js"></script>
+  <script src="court.js"></script>
+  <script>
+    const initial = {
+      world: {
+        name: "Aethrion",
+        calendar: { year: 847, month: "Ceniza", day: 17, hour: 21, minute: 47 },
+        regions: [
+          {
+            name: "Valdren",
+            position: "centro",
+            description: "Monarquía humana; capital Vareth; sucesión incierta.",
+          },
+          {
+            name: "Eiraveth",
+            position: "oeste",
+            description:
+              "Bosques antiguos y comunidades élficas; fronteras restringidas.",
+          },
+          {
+            name: "Khar-Dûm",
+            position: "norte",
+            description: "Ciudades fortificadas, clanes y minas de montaña.",
+          },
+          {
+            name: "Liga de las Nueve Ciudades",
+            position: "este",
+            description: "Puertos mercantiles y repúblicas rivales.",
+          },
+          {
+            name: "Tierras de Nhal",
+            position: "sur",
+            description: "Ruinas, caravanas y anomalías arcanas.",
+          },
+        ],
+        location: {
+          region: "Valdren",
+          city: "Vareth",
+          district: "Distrito antiguo",
+          site: "Taberna del Cuervo Ciego",
+          weather: "lluvia intensa",
+        },
+        public_factions: [
+          "Corona de Valdren",
+          "Orden del Sol Blanco",
+          "Círculo de los Nueve",
+          "Liga Mercante",
+          "Mano de Ceniza",
+        ],
+        public_rumors: [
+          "El rey Aldren IV lleva semanas sin aparecer en público.",
+          "Han aumentado las inspecciones de viajeros en Vareth.",
+          "Se discute un alza del precio del grano.",
+        ],
+      },
+      player: {
+        name: "Diego",
+        age: 19,
+        race: "Humano",
+        class: "Hechicero del Vacío Primordial",
+        level: 1,
+        xp: 0,
+        next_xp: 300,
+        attributes: {
+          Fuerza: 8,
+          Destreza: 13,
+          Constitución: 12,
+          Inteligencia: 16,
+          Sabiduría: 14,
+          Carisma: 17,
+          Percepción: 14,
+          Voluntad: 16,
+          Suerte: 10,
+        },
+        hp: 24,
+        hp_max: 24,
+        mana: 40,
+        mana_max: 40,
+        stamina: 30,
+        stamina_max: 30,
+        defense: 12,
+        gold: 50,
+        conditions: [],
+        seals_open: 0,
+        seals_total: 7,
+        proficiencies: [
+          "arcana",
+          "investigacion",
+          "persuasion",
+          "ataques de hechizo",
+          "daga",
+        ],
+        spells: [
+          {
+            name: "Descarga del vacío",
+            mana: 5,
+            damage: "1d10+3",
+            range_m: 18,
+            action: "attack",
+          },
+          {
+            name: "Escudo arcano",
+            mana: 8,
+            effect: "+3 defense",
+            duration_rounds: 2,
+            action: "action",
+          },
+          {
+            name: "Vínculo abisal",
+            mana: 10,
+            effect:
+              "minor shadow summons, HP 6 defense 11 attack +3 damage 1d4, acts after Diego",
+            duration_rounds: 3,
+            action: "action",
+          },
+          {
+            name: "Mano espectral",
+            mana: 2,
+            range_m: 9,
+            max_kg: 2,
+            duration: "1 min",
+          },
+          {
+            name: "Ojos del Origen",
+            mana: 4,
+            effect: "examine magical traces; check if uncertain",
+            range_m: 9,
+          },
+          {
+            name: "Chispa umbría",
+            mana: 0,
+            damage: "1d4",
+            range_m: 12,
+            action: "attack",
+          },
+        ],
+        inventory: [
+          { name: "Bastón de madera negra", qty: 1 },
+          { name: "Túnica de viajero", qty: 1 },
+          { name: "Grimorio deteriorado", qty: 1 },
+          { name: "Daga de hierro", qty: 1 },
+          { name: "Poción de curación", qty: 2 },
+          { name: "Poción de maná", qty: 1 },
+          { name: "Amuleto de familia adoptiva", qty: 1 },
+          { name: "Mochila de cuero", qty: 1 },
+          { name: "Ración diaria", qty: 3 },
+          { name: "Agua para un día", qty: 1 },
+          { name: "Manta", qty: 1 },
+        ],
+        equipment: ["Bastón de madera negra", "Túnica de viajero"],
+        known_backstory:
+          "Eclipse de tres días; dinastía anterior a los reinos; familia adoptiva asesinada por la Orden del Sol Blanco; siete sellos cerrados; pacto de almas con Nocthar.",
+      },
+      companion: {
+        name: "Nocthar",
+        species: "Dragón abisal primordial",
+        form: "juvenil",
+        level: 1,
+        hp: 16,
+        hp_max: 16,
+        energy: 20,
+        energy_max: 20,
+        defense: 13,
+        movement_m: 9,
+        attacks: [
+          { name: "mordisco", bonus: 3, damage: "1d4+1" },
+          {
+            name: "aliento de sombra",
+            energy: 4,
+            bonus: 4,
+            damage: "1d6",
+            range_m: 6,
+          },
+        ],
+        communication: "telepatia privada",
+        bond: "pacto de almas",
+        personality: [
+          "orgulloso",
+          "sarcastico",
+          "territorial",
+          "curioso",
+          "desconfia de sacerdotes",
+        ],
+      },
+      journal: [
+        {
+          time: "847 Ceniza 17 21:47",
+          entry:
+            "Llegada a la taberna del Cuervo Ciego. Elira se acerca y pregunta si Diego es el hechicero; un hombre con capa mojada entra.",
+        },
+      ],
+      quests: [],
+      known_npcs: [
+        {
+          name: "Elira",
+          known:
+            "Desconocida que aborda a Diego en la taberna; dice que tres hombres preguntan por él.",
+        },
+        { name: "Bram", known: "Tabernero del Cuervo Ciego; conoce a Elira." },
+      ],
+      dice_log: [],
+      turn: 0,
+      scene:
+        "Elira se sienta, coloca una bolsa de cuero en la mesa y advierte de un hombre que acaba de entrar; Nocthar permanece bajo la capa de Diego.",
+    };
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    const key = "cda-local-alpha-1";
+    const people = [
+      {
+        id: "elira",
+        name: "Elira Voss",
+        age: 25,
+        job: "Exploradora",
+        traits: ["Ambiciosa", "Valiente", "Desconfiada"],
+        trust: 15,
+        affection: 0,
+        respect: 10,
+        goal: "Investigar a los desconocidos",
+        place: "Taberna del Cuervo Ciego",
+        mem: [],
+        family: [],
+      },
+      {
+        id: "bram",
+        name: "Bram",
+        age: 48,
+        job: "Tabernero",
+        traits: ["Pragmático", "Trabajador", "Hospitalario"],
+        trust: 10,
+        affection: 0,
+        respect: 5,
+        goal: "Mantener su negocio",
+        place: "Taberna del Cuervo Ciego",
+        mem: [],
+        family: [],
+      },
+      {
+        id: "nocthar",
+        name: "Nocthar",
+        age: null,
+        job: "Dragón abisal",
+        traits: ["Orgulloso", "Sarcástico", "Curioso"],
+        trust: 75,
+        affection: 45,
+        respect: 30,
+        goal: "Proteger el pacto",
+        place: "Contigo",
+        mem: [],
+        family: [],
+      },
+      {
+        id: "stranger",
+        name: "Hombre encapuchado",
+        age: null,
+        job: "Desconocido",
+        traits: ["Reservado"],
+        trust: 0,
+        affection: 0,
+        respect: 0,
+        goal: "Buscar información",
+        place: "Taberna del Cuervo Ciego",
+        mem: [],
+        family: [],
+      },
+    ];
+    function fresh() {
+      return {
+        schema: 1,
+        s: clone(initial),
+        people: clone(people),
+        elapsed: 0,
+        log: [
+          {
+            type: "story",
+            text: "La lluvia golpea las ventanas del Cuervo Ciego. Elira deja una bolsa de cuero sobre tu mesa. Un hombre encapuchado acaba de entrar.",
+          },
+          {
+            type: "npc",
+            text: "Elira — Bueno, desconocido. ¿Tienes nombre o también es un secreto?",
+          },
+        ],
+        family: [],
+        properties: [],
+        hunger: 0,
+        fatigue: 0,
+        market: 2,
+        politics: 0,
+        combat: null,
+        selected: "elira",
+        location: "Taberna del Cuervo Ciego",
+        lastEvent: 0,
+      };
+    }
+    let g = migrate(fresh()),
+      storage = true,
+      locked = false,
+      itemIndex = 0;
+    try {
+      let v = localStorage.getItem(key);
+      if (v !== null) g = migrate(JSON.parse(v));
+    } catch (e) {
+      storage = false;
+      locked = true;
+    }
+    let page = "Aventura";
+    const $ = (id) => document.getElementById(id);
+    const esc = (x) =>
+      String(x ?? "").replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    const p = () => g.s.player;
+    const log = (text, type = "story") => g.log.push({ text, type });
+    const die = (n) => {
+      let a = new Uint32Array(1),
+        lim = Math.floor(4294967296 / n) * n;
+      do {
+        crypto.getRandomValues(a);
+      } while (a[0] >= lim);
+      return (a[0] % n) + 1;
+    };
+    function roll(b, dc, label) {
+      let r = die(20);
+      g.s.dice_log.push({ turn: g.s.turn, label, r, b, dc });
+      log(`${label}: d20 (${r}) + ${b} = ${r + b} / ${dc}`, "system");
+      return r + b >= dc;
+    }
+    function save() {
+      if (locked) return;
+      try {
+        localStorage.setItem(key, JSON.stringify(g));
+        storage = true;
+      } catch (e) {
+        storage = false;
+      }
+    }
+    function time() {
+      let t = 21 * 60 + 47 + g.elapsed;
+      return `${847 + Math.floor((16 + Math.floor(t / 1440)) / 360)} EC · Día ${1 + ((16 + Math.floor(t / 1440)) % 360)} · ${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+    }
+    function advance(m) {
+      let before = g.elapsed;
+      g.elapsed += m;
+      g.s.turn++;
+      g.hunger = Math.min(100, g.hunger + m / 12);
+      g.fatigue = Math.min(100, g.fatigue + m / 18);
+      let n = Math.floor(g.elapsed / 60) - Math.floor(before / 60);
+      for (let i = 0; i < n; i++) {
+        g.politics++;
+        if (g.politics % 6 === 0)
+          g.market = Math.max(1, Math.min(8, g.market + die(3) - 2));
+      }
+      simulate(before);
+      save();
+    }
+    function action(text) {
+      text = text.trim();
+      if (!text) return;
+      log(text, "you");
+      let q = text.toLowerCase();
+      let e = person("elira");
+      let target = g.people.find(
+        (n) =>
+          q.includes(n.name.split(" ")[0].toLowerCase()) ||
+          (n.id === "stranger" && q.includes("encapuchado")),
+      );
+      if (/^(habl|convers|salud|pregunt)/.test(q) && target) talk(target, text);
+      else if (!near(e) && /me llamo|soy diego|mi nombre|bolsa/.test(q))
+        log("Elira no está aquí.", "system");
+      else if (/me llamo|soy diego|mi nombre/.test(q)) {
+        if (!e.mem.includes("Diego se presentó por su nombre.")) e.trust += 8;
+        e.mem.push("Diego se presentó por su nombre.");
+        log(
+          "Elira — Diego, entonces. Encantada. ¿Sabes quién podría estar buscándote?",
+          "npc",
+        );
+        advance(1);
+      } else if (/bolsa/.test(q)) {
+        log(
+          "Dentro de la bolsa encuentras un pequeño sello de cera blanca, partido en dos. Elira dice que lo recogió cerca de la puerta.",
+        );
+        if (!p().inventory.some((i) => i.name === "Sello de cera blanca"))
+          p().inventory.push({ name: "Sello de cera blanca", qty: 1 });
+        advance(1);
+      } else if (/encapuchado|hombres|buscan/.test(q)) {
+        if (!near(person("stranger"))) {
+          log("No ves al encapuchado.");
+          render();
+          save();
+          return;
+        }
+        let ok = roll(4, 12, "Percepción");
+        log(
+          ok
+            ? "Notas un broche solar bajo su capa." +
+                (near(e)
+                  ? " Elira murmura que lo vio cerca de la catedral."
+                  : "")
+            : "No consigues distinguir sus pertenencias.",
+        );
+        advance(2);
+      } else if (
+        /comer|comida|pedir|cerveza/.test(q) &&
+        g.location === "Taberna del Cuervo Ciego"
+      ) {
+        if (p().gold >= g.market) {
+          person("bram").served = true;
+          remember(person("bram"), "Serví un plato a Diego.");
+          p().gold -= g.market;
+          g.hunger = Math.max(0, g.hunger - 30);
+          log("Bram sirve un plato caliente. — Que aproveche.", "npc");
+          advance(15);
+        } else log("No tienes suficientes coronas.", "system");
+      } else if (/descansar|dormir/.test(q)) {
+        if (g.location === "Taberna del Cuervo Ciego" && p().gold >= 4) {
+          p().gold -= 4;
+          advance(480);
+          p().hp = p().hp_max;
+          p().mana = p().mana_max;
+          p().stamina = p().stamina_max;
+          g.fatigue = 0;
+          log("Alquilas una habitación y duermes ocho horas.");
+          checkpoint();
+        } else log("Necesitas un alojamiento seguro y 4 coronas.", "system");
+      } else if (/salir|calle/.test(q)) {
+        g.location = "Calle";
+        log(
+          "Sales a los adoquines mojados. La catedral y el mercado quedan a poca distancia.",
+        );
+        advance(5);
+      } else if (/taberna|regresar/.test(q)) {
+        g.location = "Taberna del Cuervo Ciego";
+        log("Regresas al Cuervo Ciego. Bram te saluda con un gesto.");
+        advance(5);
+      } else if (/esperar/.test(q)) {
+        advance(15);
+        log("Transcurren quince minutos.");
+      } else if (/entrenar/.test(q)) {
+        advance(60);
+        p().xp += 15;
+        log("Practicas tu técnica arcana. +15 EXP.", "system");
+      } else if (/hablar|preguntar|elira/.test(q)) {
+        talk(e, text);
+      } else {
+        log(
+          "El motor local todavía no interpreta esa acción libre. Prueba una acción del menú o utiliza el puente manual con ChatGPT. No se ha avanzado el tiempo.",
+          "system",
+        );
+      }
+      level();
+      save();
+      render();
+    }
+    function level() {
+      while (p().xp >= p().next_xp) {
+        p().level++;
+        p().next_xp += 300 * p().level;
+        p().hp_max += 4;
+        p().mana_max += 5;
+        log("¡Nivel " + p().level + "!", "system");
+      }
+    }
+    function checkpoint() {
+      if (locked) return;
+      try {
+        localStorage.setItem(key + "-checkpoint", JSON.stringify(g));
+      } catch (e) {}
+    }
+    let fallback = clone(g);
+    if (fallback.combat) fallback.combat = null;
+    function restore(death = false) {
+      try {
+        const raw = localStorage.getItem(key + "-checkpoint");
+        if (!raw) throw Error();
+        g = migrate(JSON.parse(raw));
+      } catch {
+        if (death) g = clone(fallback);
+        else {
+          alert("No hay checkpoint válido. Se conserva tu partida.");
+          return;
+        }
+      }
+      save();
+      render();
+    }
+    function use(i) {
+      let it = p().inventory[i];
+      if (!it || it.qty < 1) return;
+      if (it.name.includes("curación"))
+        p().hp = Math.min(p().hp_max, p().hp + die(4) + die(4) + 2);
+      else if (it.name.includes("maná"))
+        p().mana = Math.min(p().mana_max, p().mana + 10);
+      else if (it.name.includes("Ración"))
+        g.hunger = Math.max(0, g.hunger - 40);
+      else return;
+      it.qty--;
+      log("Usas " + it.name, "system");
+      advance(1);
+      render();
+    }
+    function startFight() {
+      if (g.combat) return;
+      fallback = clone(g);
+      g.combat = { hp: 18, dist: 12, round: 1, shield: 0 };
+      log(
+        "Comienza una práctica de combate contra un autómata arcano.",
+        "system",
+      );
+      save();
+      render();
+    }
+    function fight(k) {
+      let c = g.combat;
+      if (!c) return;
+      let cost = k === "Descarga" ? 5 : k === "Escudo" ? 8 : 0;
+      if (p().mana < cost) return;
+      p().mana -= cost;
+      if (k === "Acercarse") c.dist = Math.max(1.5, c.dist - 6);
+      else if (k === "Escudo") c.shield = 2;
+      else {
+        let melee = k === "Daga";
+        if (melee && c.dist > 1.5) return;
+        let r = die(20),
+          b = melee ? 3 : 6;
+        let dmg = 0;
+        if (r !== 1 && (r === 20 || r + b >= 12)) {
+          let sides = k === "Descarga" ? 10 : 4;
+          dmg =
+            die(sides) +
+            (r === 20 ? die(sides) : 0) +
+            (k === "Descarga" ? 3 : melee ? 1 : 0);
+        }
+        c.hp -= dmg;
+        log(`${k}: d20 ${r} + ${b}; daño ${dmg}.`, "system");
+      }
+      if (c.hp <= 0) {
+        g.combat = null;
+        p().xp += 30;
+        log("Autómata derrotado. +30 EXP.", "system");
+        level();
+      } else {
+        c.dist = Math.max(1.5, c.dist - 6);
+        if (c.dist <= 1.5) {
+          let r = die(20);
+          if (r + 3 >= p().defense + (c.shield ? 3 : 0)) {
+            let d = die(6) + 1;
+            p().hp -= d;
+            log("El autómata inflige " + d + " PV.", "system");
+          }
+        }
+        c.round++;
+        c.shield = Math.max(0, c.shield - 1);
+        if (p().hp <= 0) {
+          restore(true);
+          log("Derrota. Se ha recuperado la partida.", "system");
+        }
+      }
+      save();
+      render();
+    }
+    const pages = [
+      "Aventura",
+      "Personaje",
+      "Inventario",
+      "Grimorio",
+      "Personajes",
+      "Familia",
+      "Mundo",
+      "Combate",
+      "Diario",
+      "Guardado",
+    ];
+    function btn(t, fn) {
+      return `<button data-act="${esc(fn)}">${esc(t)}</button>`;
+    }
+    function render() {
+      $("clock").textContent = time();
+      $("stats").innerHTML =
+        `<h2>${esc(p().name)}</h2><small>Hechicero · Nivel ${p().level}</small>` +
+        [
+          ["PV", "hp", "#a45153"],
+          ["PM", "mana", "#6866bc"],
+          ["Energía", "stamina", "#699574"],
+        ]
+          .map(
+            ([t, k, c]) =>
+              `<div>${t} ${p()[k]}/${p()[k + "_max"]}</div><div class="bar"><i style="width:${(100 * p()[k]) / p()[k + "_max"]}%;background:${c}"></i></div>`,
+          )
+          .join("") +
+        `<p>◈ ${p().gold} coronas</p><small>EXP ${p().xp}/${p().next_xp} · Hambre ${Math.floor(g.hunger)}% · Fatiga ${Math.floor(g.fatigue)}%</small><hr>`;
+      $("nav").innerHTML = pages
+        .map(
+          (x) =>
+            `<button class="${page === x ? "active" : ""}" data-page="${x}">${x}</button>`,
+        )
+        .join("");
+      $("right").innerHTML =
+        `<small>UBICACIÓN</small><h3>${esc(g.location)}</h3><small>Vareth · Valdren</small><h3>Personajes presentes</h3>` +
+        g.people
+          .filter((n) => n.place === g.location || n.place === "Contigo")
+          .map(badge)
+          .join("") +
+        `<p class="muted">${storage ? "Guardado local disponible" : "Guardado suspendido. Exporta antes de salir."}</p>`;
+      let h = "";
+      if (page === "Aventura")
+        h = `<small>CAPÍTULO I</small><h2>Ecos de un pasado olvidado</h2><div class="log" id="log">${g.log.map((x) => `<p class="${esc(x.type)}">${esc(x.text)}</p>`).join("")}</div><div class="actions">${["Me llamo Diego", "Examino la bolsa", "Pregunto por los hombres", "Pedir comida", "Esperar", "Salir a la calle", "Regresar a la taberna", "Dormir", "Entrenar"].map((t) => btn(t, "action:" + t)).join("")}</div><textarea id="input" placeholder="Escribe una acción o diálogo..."></textarea><div class="actions">${btn("Actuar", "send")}</div>`;
+      if (page === "Personaje")
+        h = `<h2>Diego · ${esc(p().class)}</h2><p>${p().age} años · ${esc(p().race)}</p><div class="grid">${Object.entries(
+          p().attributes,
+        )
+          .map(([k, v]) => `<div class="tile">${esc(k)}<h2>${v}</h2></div>`)
+          .join(
+            "",
+          )}</div><p>${esc(p().known_backstory)}</p><p>Sellos: ${p().seals_open}/7 · Defensa ${p().defense}</p>`;
+      if (page === "Inventario") h = inventoryView();
+      if (page === "Grimorio")
+        h =
+          "<h2>Grimorio</h2>" +
+          p()
+            .spells.map(
+              (x) =>
+                `<div class="entry">✧ ${esc(x.name)} · ${esc(x.mana)} PM<br><small>${esc(x.damage || x.effect || "Utilidad mágica")}</small></div>`,
+            )
+            .join("");
+      if (page === "Personajes") h = courtView();
+      if (page === "Familia")
+        h =
+          '<h2>Casa de Diego</h2><div class="tile">Diego · Fundador<br><small>Sin cónyuge ni descendencia registrados.</small></div><p class="muted">El registro familiar está preparado, pero matrimonio, adopción, nacimiento y herencia aún no están implementados en esta alfa.</p>';
+      if (page === "Mundo")
+        h = `<h2>Aethrion</h2>${g.s.world.regions.map((r) => `<div class="entry"><b>${esc(r.name)}</b><br>${esc(r.description)}</div>`).join("")}<h3>Economía y rumores</h3><p>Precio de comida: ${g.market} coronas · Horas simuladas: ${g.politics}</p>${g.s.world.public_rumors.map((r) => `<p>${esc(r)}</p>`).join("")}`;
+      if (page === "Combate") {
+        let c = g.combat;
+        h =
+          "<h2>Campo de entrenamiento</h2>" +
+          (c
+            ? `<p>Autómata · ${c.hp}/18 PV · Distancia ${c.dist} m · Ronda ${c.round}</p><div class="actions">${["Descarga", "Chispa", "Escudo", "Acercarse", "Daga"].map((t) => btn(t, "fight:" + t)).join("")}</div>`
+            : btn("Iniciar práctica", "start")) +
+          '<div class="log">' +
+          g.log
+            .filter((x) => x.type === "system")
+            .slice(-12)
+            .map((x) => `<p>${esc(x.text)}</p>`)
+            .join("") +
+          "</div>";
+      }
+      if (page === "Diario")
+        h =
+          "<h2>Diario</h2>" +
+          g.log.map((x) => `<div class="entry">${esc(x.text)}</div>`).join("");
+      if (page === "Guardado")
+        h = `<h2>Guardado y motor narrativo</h2><p>La partida se guarda en este navegador cuando el almacenamiento está disponible. Exporta una copia para conservarla.</p><div class="actions">${btn("Exportar JSON", "export")}${btn("Importar JSON", "import")}${btn("Restaurar checkpoint", "restore")}${btn("Copiar contexto para ChatGPT", "bridge")}</div><textarea id="bridge" readonly placeholder="Aquí aparecerá el contexto para intercambiar manualmente con ChatGPT."></textarea><p class="muted">No hay conexión automática con ChatGPT ni un modelo local integrado. El motor procedural admite las acciones indicadas.</p>`;
+      $("panel").innerHTML = h;
+      if ($("log")) $("log").scrollTop = $("log").scrollHeight;
+    }
+    document.addEventListener("click", (e) => {
+      let b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.page) {
+        page = b.dataset.page;
+        render();
+        return;
+      }
+      if (b.dataset.npc) {
+        g.selected = b.dataset.npc;
+        page = "Personajes";
+        render();
+        return;
+      }
+      let a = b.dataset.act;
+      if (!a) return;
+      if (a.startsWith("inspect:")) {
+        itemIndex = +a.slice(8);
+        render();
+      } else if (a === "talk") {
+        talk(person(g.selected), "Diego inició una conversación.");
+        page = "Aventura";
+        save();
+        render();
+      } else if (a.startsWith("action:")) action(a.slice(7));
+      else if (a === "send") action($("input").value);
+      else if (a.startsWith("use:")) use(+a.slice(4));
+      else if (a === "start") startFight();
+      else if (a.startsWith("fight:")) fight(a.slice(6));
+      else if (a === "restore") {
+        if (confirm("¿Restaurar el último checkpoint?")) restore();
+      } else if (a === "export") {
+        let blob = new Blob([JSON.stringify(g, null, 2)], {
+            type: "application/json",
+          }),
+          u = URL.createObjectURL(blob),
+          x = document.createElement("a");
+        x.href = u;
+        x.download = "CDA-partida.json";
+        x.click();
+        setTimeout(() => URL.revokeObjectURL(u), 1000);
+      } else if (a === "import") $("file").click();
+      else if (a === "bridge") {
+        $("bridge").value =
+          "Continúa esta campaña de Crónicas del Abismo sin decidir por Diego. Estado actual: " +
+          JSON.stringify(g);
+        $("bridge").select();
+        if (navigator.clipboard)
+          navigator.clipboard.writeText($("bridge").value).catch(() => {});
+      }
+    });
+    $("file").onchange = async (e) => {
+      try {
+        let z = JSON.parse(await e.target.files[0].text());
+        migrate(z);
+        g = z;
+        fallback = clone(g);
+        fallback.combat = null;
+        locked = false;
+        itemIndex = 0;
+        save();
+        checkpoint();
+        render();
+      } catch (e) {
+        alert("Archivo incompatible o dañado.");
+      }
+      $("file").value = "";
+    };
+    render();
+  </script>
+</html>
