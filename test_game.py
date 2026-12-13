@@ -127,11 +127,32 @@ with sync_playwright() as pw:
         assert state()["state"]["hero"]["name"]==name
         if name=='Luz':
             world=state()["world"]
+            def decline():
+                if state()["state"].get("event"):
+                    do("pass")
+            do("enter:1")
+            decline()
+            assert state()["state"]["building"]==1
+            do("trail")
+            during=state()
+            tab.reload()
+            do("continue")
+            assert state()==during
+            decline()
+            do("march")
+            do("explore")
+            decline()
+            do("trail")
+            decline()
+            do("march")
             do("work")
+            decline()
             do("talk:0")
             dest=world["towns"][1]["links"][0]
             do("pick:"+str(dest))
             do("go:"+str(dest))
+            decline()
+            do("march")
             assert state()["state"]["place"]==dest
             original=state()
             tab.reload()

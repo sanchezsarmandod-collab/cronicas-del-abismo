@@ -1,3 +1,9 @@
+# Alfa 0.4 · Alcance de la simulación
+
+Las campañas procedurales tienen dos tipos de plano esquemático, edificios interactivos, residentes con horarios, rutas con nombre y un paraje por localidad. Cada trayecto se resuelve por turnos. El atlas muestra poblaciones y conexiones. Los parajes son excursiones desde cada población. En el mar se explora la orilla.
+
+Los encuentros combinan reglas, tiradas y fragmentos de texto escritos. La demanda comercial surge de los precios de mercados vecinos. Todavía faltan interiores por habitaciones, peatones con trayectorias continuas, planos con trazados variados, hidrografía continua, navegación marítima, generación narrativa abierta y cadenas sociales complejas. Aethrion conserva su motor anterior.
+
 # Crónicas del Abismo · Motor universal
 
 El jugador elige quién es y dónde empieza. Aethrion es un escenario opcional. El motor no exige héroes, poderes, compañeros ni tramas predeterminadas.

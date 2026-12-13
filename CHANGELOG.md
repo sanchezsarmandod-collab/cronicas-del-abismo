@@ -1,3 +1,11 @@
+# Alfa 0.4 · Caminos
+
+- Planos locales con cuatro o seis edificios y ubicación horaria de los residentes.
+- Caminos con nombre, duración por distancia, terreno y talento. Viajes interrumpibles, exploración y recolección.
+- Monte, sierra, lago, mar, bosque y valle con topónimos estables por semilla.
+- Clima cada doce horas, mercados diarios, encargos por demanda y encuentros opcionales con consecuencias persistentes.
+- Pruebas de ida y vuelta, decisiones, pago único y reanudación en navegador.
+
 # Alfa 0.3 · Atlas de campañas
 
 - Menú, espacios independientes y gestión de copias JSON.
