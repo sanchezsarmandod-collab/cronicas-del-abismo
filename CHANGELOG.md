@@ -1,3 +1,10 @@
+# Alfa 0.7
+
+- Conversaciones de varios temas, acceso directo desde la sala y persistencia al recargar.
+- Luces, lluvia, bruma y nieve con movimiento opcional según las preferencias del dispositivo.
+- Iniciativa, retirada táctica, intervención de compañero, progreso mágico, capa reparable y heridas durante el desafío.
+- Migración aditiva de campañas y checkpoints del esquema 3.
+
 # Alfa 0.6 · Vecinos
 
 - Localización compartida entre plano, salas, fichas y diálogos.

@@ -17,8 +17,9 @@ export function interpret(c, text) {
       "compartir pan",
       "pedir un favor",
       "despedirme",
+      "exigir explicaciones",
     ].indexOf(q.replace(/[¿?¡!]/g, ""));
-    if (reply >= 0) return "respond:" + reply;
+    if (reply >= 0 && !s.chat.used?.includes(reply)) return "respond:" + reply;
   }
   if (s.opening) {
     if (/^(busco trabajo|quiero trabajar|trabajo)$/.test(q)) return "reply:0";

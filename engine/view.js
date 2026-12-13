@@ -162,7 +162,7 @@ function resident(w, s, t, n, i, d) {
   const a = identity(w, n);
   const spot = locationOf(w, s, t, i);
   const kin = t.people.find((p) => p.id === n.kin || p.kin === n.id);
-  return `<div class="resident">${face(w, n)} <div>${button("Buscar a " + n.name + " · 1 h", "talk:" + i)}<br><small>${esc(n.job)} · ${a.age} años · ${a.trait} · Confianza ${n.trust}<br>${esc(d.names[spot.building] || "Calle")} · ${esc(rooms[spot.building]?.[spot.room] || "Plaza")}<br>${esc(spot.task)}</small></div></div>
+  return `<div class="resident">${face(w, n)} <div>${button(nearby(w, s, t, i) ? "Hablar con " + n.name : "Buscar a " + n.name + " · 1 h", "talk:" + i)}<br><small>${esc(n.job)} · ${a.age} años · ${a.trait} · Confianza ${n.trust}<br>${esc(d.names[spot.building] || "Calle")} · ${esc(rooms[spot.building]?.[spot.room] || "Plaza")}<br>${esc(spot.task)}</small></div></div>
  <details><summary>Vínculos y memoria</summary>
  <p>${axes.map((k) => k + " " + (n.social?.[k] ?? 0)).join(" · ")}</p><p>Familia · ${esc(kin?.name || "Sin datos")}</p>
  ${t.people
@@ -211,6 +211,20 @@ function interior(w, t, s, d) {
     [
       "<p>El desafío puede causar la muerte.</p>" +
         button("Desafiar al autómata", "challenge") +
+        (h.items.includes("Capa")
+          ? button(
+              "Reparar capa · 2 ◈",
+              "mend",
+              "",
+              h.integrity === 6 || h.gold < 2,
+            ) +
+            button(
+              "Reforzar capa · 8 ◈",
+              "reinforce",
+              "",
+              h.reinforced || h.gold < 8,
+            )
+          : "") +
         button("Lavanda → Bálsamo", "craft", "", !h.items.includes("lavanda")),
       w.settings.magic === "Nula"
         ? "Mundo sin magia"
@@ -243,7 +257,7 @@ function interior(w, t, s, d) {
   }
   return `<article class="rooms"><small>RESPONSABLE · ${esc(t.people[b === 1 ? vendor(t) : b % t.people.length].name)}</small><h3>${esc(d.names[b])}</h3>
  <div class="row">${rooms[b].map((name, j) => button(name, "room:" + j, j === r ? "primary" : "")).join("")}</div>
- <p>${occupants.map((n) => esc(n.name)).join(" · ") || "Sin residentes en esta sala"}</p><div class="row">${actions[b][r]}${b === 1 && r === 1 && attending(w, s, t) ? (s.stalls?.includes(t.id) ? "Puesto propio · 0 a 4 monedas diarias" : button("Abrir puesto · 35 ◈", "stall", "", h.gold < 35)) : ""}</div></article>`;
+ <p>${occupants.map((n) => (nearby(w, s, t, t.people.indexOf(n)) ? button("Hablar con " + n.name, "talk:" + t.people.indexOf(n)) : esc(n.name) + " · Duerme")).join(" · ") || "Sin residentes en esta sala"}</p><div class="row">${actions[b][r]}${b === 1 && r === 1 && attending(w, s, t) ? (s.stalls?.includes(t.id) ? "Puesto propio · 0 a 4 monedas diarias" : button("Abrir puesto · 35 ◈", "stall", "", h.gold < 35)) : ""}</div></article>`;
 }
 function pack(h) {
   return `<h2>Inventario · ${h.items.length} objetos</h2><div class="bag">${
@@ -257,12 +271,21 @@ function pack(h) {
               : item === "Capa"
                 ? h.cloak
                   ? "Quitar capa"
-                  : "Equipar · +2 defensa"
+                  : h.integrity
+                    ? "Equipar · +" + (h.reinforced ? 3 : 2) + " defensa"
+                    : "Reparar en el taller"
                 : "";
         return (
           "<p>" +
           icon(item) +
           esc(item) +
+          (item === "Capa"
+            ? " · " +
+              (h.reinforced ? "Reforzada" : "Común") +
+              " · " +
+              h.integrity +
+              "/6"
+            : "") +
           " " +
           (effect
             ? button(
@@ -270,7 +293,8 @@ function pack(h) {
                 "use:" + i,
                 "",
                 (item === "Pan" && !h.hunger) ||
-                  (item === "Bálsamo" && h.hp === h.max),
+                  (item === "Capa" && !h.integrity) ||
+                  (item === "Bálsamo" && h.hp === h.max && !h.wound),
               )
             : "") +
           "</p>"
@@ -284,10 +308,11 @@ function battlefield(s) {
     h = s.hero;
   return `<section><small>TALLER · TURNO ${f.turn + 1}</small><h2>Autómata · ${f.hp} PV</h2>
  <div class="arena">${[0, 1, 2, 3].map((i) => "<span>" + (i === 0 ? "Tú" : i === f.range ? "◆" : "·") + "</span>").join("")}</div>
+ <small>${h.learned ? h.mana + " PM · " + (h.practice >= 3 ? "Barrera aprendida" : h.practice + "/3 usos de Chispa") : ""} ${h.companion ? " · " + esc(h.companion) + " apoya en rondas pares" : ""} ${h.wound ? " · Herida −2" : ""}${f.ward ? " · Barrera " + f.ward : ""}</small>
  <p>Distancia · ${f.range} casillas. Necesitas estar junto al rival para golpear.</p>
  <p>${esc(s.log.at(-1))}</p><div class="row">
  ${button("Acercarse", "step", "", f.range === 1)}${button("Golpear", "strike", "", f.range > 1)}${button("Protegerse", "guard")}
- ${h.learned ? button("Chispa · 3 PM", "spark", "", h.mana < 3) : ""}${button("Retirarse", "leave")}</div></section>`;
+ ${h.learned ? button("Chispa · 3 PM", "spark", "", h.mana < 3) : ""}${button("Tomar distancia", "cover", "", f.range === 3)}${h.learned && h.practice >= 3 ? button("Barrera · 4 PM", "ward", "", h.mana < 4) : ""}${h.companion ? button("Pedir ayuda · +6 PV", "aid", "", f.assisted || h.hp === h.max) : ""}${button("Retirarse", "leave")}</div></section>`;
 }
 
 const tabs = [
@@ -321,12 +346,14 @@ function scene(c, home) {
    s.chat
      ? topics
          .map((label, i) =>
-           button(
-             i === 2 ? "Compartir pan" : label,
-             "respond:" + i,
-             "",
-             i === 2 && !s.hero.items.includes("Pan"),
-           ),
+           s.chat.used?.includes(i)
+             ? ""
+             : button(
+                 i === 2 ? "Compartir pan" : label,
+                 "respond:" + i,
+                 "",
+                 i === 2 && !s.hero.items.includes("Pan"),
+               ),
          )
          .join("")
      : s.opening
@@ -335,7 +362,15 @@ function scene(c, home) {
          sleepButton(s) +
          button("Esperar · 2 h", "wait") +
          button("Explorar el lugar", "tab:1") +
-         button("Conversar", "tab:3")
+         (home.people.some((_, i) => nearby(w, s, home, i))
+           ? button(
+               "Hablar con " +
+                 home.people
+                   .find((_, i) => nearby(w, s, home, i))
+                   .name.split(" ")[0],
+               "talk:" + home.people.findIndex((_, i) => nearby(w, s, home, i)),
+             )
+           : button("Conversar", "tab:3"))
  }</div>`
  }
  </div>
@@ -352,6 +387,8 @@ export function play(c, selected, tab = 0) {
   const busy = s.dead || s.event || s.trip || s.wild || s.battle;
   const stats = `<p>Nivel ${h.level} · ${h.xp}/${30 * h.level} EXP · Hambre ${h.hunger}% · Fatiga ${h.fatigue}% ${h.learned ? " · " + h.mana + "/12 PM" : ""} ${penalty(h) ? " · −" + penalty(h) + " a las tiradas de ataque y viaje" : ""}</p>`;
   const sheet = `<h2>${esc(h.name)}</h2>${stats}
+ ${h.wound ? "<p>Herida · Descansa, usa un bálsamo o visita el santuario para recuperarte.</p>" : ""}
+ ${h.learned ? "<p>Chispa · " + (h.practice >= 3 ? "Barrera disponible" : h.practice + "/3 usos para aprender Barrera") + "</p>" : ""}
  <details><summary>Reglas de campaña</summary><p>${esc(w.settings.theme)} · Magia ${esc(w.settings.magic)} · ${esc(w.settings.politics)} · Tecnología ${esc(w.settings.tech)}</p><p>Hostilidad ${esc(w.settings.danger)} · Dificultad ${esc(w.settings.difficulty)} · Muerte ${esc(w.settings.death)} · Ritmo ${esc(w.settings.pace)}</p></details>
  <details><summary>Ficha y pertenencias</summary><div class="grid">${Object.entries(
    fields,
@@ -383,7 +420,7 @@ export function play(c, selected, tab = 0) {
   else if (tab === 3 && !busy)
     content = `<h2>Habitantes de ${esc(home.name)}</h2><div class="roster">${home.people.map((p, i) => "<article>" + resident(w, s, home, p, i, d) + "</article>").join("")}</div>`;
   else content = scene(c, home);
-  return `<div class="game"><div class="hud">${button("‹ Menú", "home")}<b>${esc(h.name)}</b><span>PV ${h.hp}/${h.max}</span><span>◈ ${h.gold}</span><span>Día ${1 + Math.floor(s.hours / 24)} · ${s.hours % 24} h</span>${button("Exportar", "backup")}</div>
+  return `<div class="game"><div class="hud">${button("‹ Menú", "home")}<b>${esc(h.name)}</b><span>PV ${h.hp}/${h.max}${h.wound ? " · Herida" : ""}</span><span>◈ ${h.gold}</span><span>Día ${1 + Math.floor(s.hours / 24)} · ${s.hours % 24} h</span>${button("Exportar", "backup")}</div>
  <nav aria-label="Secciones de campaña">${tabs.map((label, i) => `<button data-do="tab:${i}" aria-pressed="${i === tab}" ${busy && ([1, 3].includes(i) || (i === 4 && (s.dead || s.event || s.battle))) ? "disabled" : ""}>${label}</button>`).join("")}</nav>
  <div class="pane" data-panel="${tab}">${content}</div></div>`;
 }

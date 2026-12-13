@@ -9,9 +9,17 @@ export const basics = {
   mana: 0,
   learned: false,
   cloak: false,
+  integrity: 6,
+  reinforced: false,
+  wound: false,
+  practice: 0,
 };
 export function penalty(h) {
-  return Number(h.hunger >= 75) * 2 + Number(h.fatigue >= 75) * 2;
+  return (
+    Number(h.wound) * 2 +
+    Number(h.hunger >= 75) * 2 +
+    Number(h.fatigue >= 75) * 2
+  );
 }
 export function gain(s, amount) {
   const h = s.hero;
@@ -46,7 +54,15 @@ export function duel(c, action, roll) {
     s.log.push("Abandonas el desafío.");
     return;
   }
-  if (!["strike", "guard", "spark", "step"].includes(action)) return;
+  if (
+    !["strike", "guard", "spark", "step", "cover", "aid", "ward"].includes(
+      action,
+    )
+  )
+    return;
+  if (action === "aid" && (!h.companion || f.assisted || h.hp >= h.max)) return;
+  if (action === "ward" && (!h.learned || h.mana < 4 || h.practice < 3)) return;
+  if (action === "cover" && f.range === 3) return;
   if (
     (action === "spark" && (!h.learned || h.mana < 3)) ||
     (action === "strike" && f.range > 1)
@@ -54,6 +70,21 @@ export function duel(c, action, roll) {
     return;
   f.turn++;
   let line = "Ronda " + f.turn + " · ";
+  if (action === "cover") {
+    f.range = Math.min(3, f.range + 2);
+    line += "Te alejas tras las columnas.";
+  }
+  if (action === "ward") {
+    h.mana -= 4;
+    f.ward = 2;
+    line += "Barrera activa durante dos rondas.";
+  }
+  if (action === "aid") {
+    f.assisted = true;
+    h.hp = Math.min(h.max, h.hp + 6);
+    h.wound = false;
+    line += h.companion + " te atiende.";
+  }
   if (action === "step") {
     f.range = 1;
     line += "Acortas la distancia.";
@@ -64,7 +95,11 @@ export function duel(c, action, roll) {
   }
   if (action === "spark" || action === "strike") {
     const magic = action === "spark";
-    if (magic) h.mana -= 3;
+    if (magic) {
+      h.mana -= 3;
+      h.practice++;
+      if (h.practice === 3) line += "Aprendes Barrera. ";
+    }
     const d = roll(),
       bonus =
         Math.floor(((magic ? h.wit : h.strength) - 10) / 2) +
@@ -76,6 +111,13 @@ export function duel(c, action, roll) {
     f.hp -= damage;
     line +=
       "d20 (" + d + ") + " + bonus + " contra 12 · " + damage + " de daño.";
+  }
+  if (h.companion && f.hp > 0 && action !== "aid" && f.turn % 2 === 0) {
+    const ally = roll();
+    const dmg = ally + 3 >= 12 ? 2 : 0;
+    f.hp -= dmg;
+    line +=
+      " " + h.companion + " · d20 (" + ally + ") + 3 · " + dmg + " de daño.";
   }
   if (f.hp <= 0) {
     delete s.battle;
@@ -89,12 +131,24 @@ export function duel(c, action, roll) {
     line += " Se aproxima.";
   } else {
     const d = roll(),
-      def = 11 + Number(h.cloak) * 2 + (action === "guard" ? 6 : 0);
-    const damage = d + 3 >= def ? 3 : 0;
+      def =
+        11 +
+        Number(h.cloak) * (h.reinforced ? 3 : 2) +
+        (action === "guard" ? 6 : 0);
+    const damage = d + 3 >= def ? (f.ward ? 0 : 3) : 0;
+    if (damage && h.cloak && --h.integrity === 0) {
+      h.cloak = false;
+      line += " La capa se ha desgastado.";
+    }
+    if (damage && h.hp - damage <= h.max / 3 && !h.wound) {
+      h.wound = true;
+      line += " Herida · −2 a tus tiradas.";
+    }
     h.hp -= damage;
     line +=
       " Rival d20 (" + d + ") + 3 contra " + def + " · −" + damage + " PV.";
   }
+  if (f.ward) f.ward--;
   s.log.push(line);
   if (h.hp <= 0) defeat(c);
 }
@@ -113,7 +167,7 @@ export function shop(t, s) {
     ["Capa", 8],
   ];
 }
-export function service(c, action, id) {
+export function service(c, action, id, roll) {
   const { world: w, state: s } = c,
     h = s.hero,
     t = w.towns[s.place],
@@ -122,19 +176,40 @@ export function service(c, action, id) {
   if (action === "use") {
     const item = h.items[id];
     if (item === "Capa") {
+      if (!h.integrity) return;
       h.cloak = !h.cloak;
-      log(h.cloak ? "Capa equipada · +2 defensa." : "Guardas la capa.");
+      log(
+        h.cloak
+          ? "Capa equipada · +" + (h.reinforced ? 3 : 2) + " defensa."
+          : "Guardas la capa.",
+      );
       return;
     }
     if (item === "Pan" && h.hunger) h.hunger = Math.max(0, h.hunger - 45);
-    else if (item === "Bálsamo" && h.hp < h.max)
+    else if (item === "Bálsamo" && (h.wound || h.hp < h.max)) {
+      h.wound = false;
       h.hp = Math.min(h.max, h.hp + 8);
-    else return;
+    } else return;
     h.items.splice(id, 1);
     log("Usas " + item + ".");
     return;
   }
   if (s.wild || s.trip) return;
+  if (b === 3 && !s.room && h.items.includes("Capa")) {
+    if (action === "mend" && h.integrity < 6 && h.gold >= 2) {
+      h.gold -= 2;
+      h.integrity = 6;
+      log("Reparas la capa.");
+      return;
+    }
+    if (action === "reinforce" && !h.reinforced && h.gold >= 8) {
+      h.gold -= 8;
+      h.reinforced = true;
+      h.integrity = 6;
+      log("Capa reforzada · +3 defensa.");
+      return;
+    }
+  }
   if (
     action === "house" &&
     b === 2 &&
@@ -182,7 +257,14 @@ export function service(c, action, id) {
     h.items.push(offer[0]);
     log("Compras " + offer[0] + ".");
   } else if (action === "sell" && b === 1 && s.room === 1 && h.items[id]) {
-    if (h.items[id] === "Capa") h.cloak = false;
+    if (
+      h.items[id] === "Capa" &&
+      h.items.filter((v) => v === "Capa").length === 1
+    ) {
+      h.cloak = false;
+      h.reinforced = false;
+      h.integrity = 6;
+    }
     const item = h.items.splice(id, 1)[0];
     const k = shop(t, s).findIndex(([name]) => name === item);
     if (k >= 0) {
@@ -226,6 +308,7 @@ export function service(c, action, id) {
   } else if (action === "heal" && b === 5 && !s.room && h.gold >= 3) {
     h.gold -= 3;
     h.hp = h.max;
+    h.wound = false;
     log("Recuperas la salud en el santuario.");
   } else if (
     action === "gift" &&
@@ -244,7 +327,20 @@ export function service(c, action, id) {
     log(n.name + " acepta el pan.");
   } else if (action === "challenge" && b === 3 && !s.room) {
     tick(c, 1);
-    s.battle = { range: 3, hp: 12 + region(s, t).risk, turn: 0 };
-    log("Desafío del taller · el autómata se activa. Puedes retirarte.");
+    const player = roll(),
+      enemy = roll();
+    s.battle = {
+      range: player >= enemy ? 3 : 2,
+      hp: 12 + region(s, t).risk,
+      turn: 0,
+    };
+    log(
+      "Iniciativa · " +
+        player +
+        " frente a " +
+        enemy +
+        ". " +
+        (player >= enemy ? "Empiezas tú." : "El autómata avanza primero."),
+    );
   }
 }

@@ -1,3 +1,4 @@
+import { weather } from "./lands.js";
 import { identity } from "./life.js";
 import { picker } from "./world.js";
 
@@ -58,6 +59,7 @@ export function answer(c, id) {
 }
 export function panorama(w, t, s) {
   const pick = picker(w.seed + t.name);
+  const sky = weather(w, t, s.hours);
   const dark = s.hours % 24 < 6 || s.hours % 24 >= 19;
   const repeat = (count, draw) =>
     Array.from({ length: count }, (_, i) => draw(i)).join("");
@@ -76,9 +78,11 @@ export function panorama(w, t, s) {
          const x = i * 40,
            y = pick([140, 150, 161, 168]),
            tower = i % 7 === 0;
-         return `<g transform="translate(${x} ${y})"><path fill="#1a2733" d="M-21 66V0L0 -${tower ? 66 : 24} 22 0V66Z"/><path fill="#34414a" d="M-21 0H0V66H-21Z"/><path fill="#f3bd70" d="M-14 8h5v9h-5Z M7 10h4v6H7Z"/>${tower ? '<path d="M0-64v-19l21 6-21 3" fill="#bf7547" stroke="#202f39"/>' : ""}</g>`;
+         return `<g transform="translate(${x} ${y})"><path fill="#1a2733" d="M-21 66V0L0 -${tower ? 66 : 24} 22 0V66Z"/><path fill="#34414a" d="M-21 0H0V66H-21Z"/><path class="windowLight" style="animation-delay:-${i * 0.61}s" fill="#f3bd70" d="M-14 8h5v9h-5Z M7 10h4v6H7Z"/>${tower ? '<path d="M0-64v-19l21 6-21 3" fill="#bf7547" stroke="#202f39"/>' : ""}</g>`;
        })
  }
  ${repeat(28, (i) => `<path fill="#101f26" transform="translate(${(i * 103) % 920} 222) scale(${pick([0.45, 0.8, 1, 1.4])})" d="M0-84L-13-49H-8L-21-25H-13L-29 3H29L13-25H21L8-49H13Z"/>`)}
+ ${sky === "Lluvia" || sky === "Nevada" ? repeat(72, (i) => `<path class="fall ${sky === "Nevada" ? "snow" : ""}" style="animation-delay:-${i * 0.137}s" stroke="#f4faff" stroke-width="${sky === "Nevada" ? 3 : 1}" d="M${(i * 139) % 990} -15l-2 ${sky === "Nevada" ? 3 : 11}"/>`) : ""}
+ ${sky === "Bruma" ? '<path class="mist" fill="#d0dcd6" opacity=".18" d="M-100 150Q250 126 600 159T1100 123V220H-100Z"/>' : ""}
  </svg>`;
 }

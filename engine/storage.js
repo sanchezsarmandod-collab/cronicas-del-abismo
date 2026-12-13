@@ -57,7 +57,9 @@ export function check(data) {
       valid(typeof v === "boolean" ? typeof h[k] === "boolean" : integer(h[k]));
     }
     valid(
-      h.level >= 1 &&
+      h.integrity <= 6 &&
+        (!h.cloak || h.integrity > 0) &&
+        h.level >= 1 &&
         h.level <= 100000 &&
         h.xp < 30 * h.level &&
         h.hunger <= 100 &&
@@ -67,7 +69,10 @@ export function check(data) {
     );
     if (s.chat)
       valid(
-        integer(s.chat.i) &&
+        (!s.chat.used ||
+          (Array.isArray(s.chat.used) &&
+            s.chat.used.every((v) => integer(v) && v < 4))) &&
+          integer(s.chat.i) &&
           town.people[s.chat.i] &&
           s.speaker === s.chat.i &&
           !s.event &&
@@ -102,6 +107,9 @@ export function check(data) {
           !s.event &&
           !s.wild &&
           [1, 2, 3].includes(s.battle.range) &&
+          (s.battle.ward === undefined || [0, 1, 2].includes(s.battle.ward)) &&
+          (s.battle.assisted === undefined ||
+            typeof s.battle.assisted === "boolean") &&
           integer(s.battle.turn) &&
           integer(s.battle.hp) &&
           s.battle.hp > 0,

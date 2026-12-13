@@ -1,3 +1,13 @@
+# Alfa 0.7 · Conversaciones y desafíos
+
+En una campaña generada puedes hablar con quien esté en tu sala sin gastar otra hora. Pregunta por distintos temas antes de despedirte. Las preguntas ya formuladas se ocultan y el diálogo se guarda al recargar. También puedes salir con otra acción. Buscar a alguien que esté en otro lugar sigue costando una hora.
+
+En Lugar elige el taller y el banco de trabajo. El desafío puede causar la muerte. La iniciativa decide si el autómata avanza antes del primer turno. Puedes tomar distancia o retirarte. Si creaste un compañero, interviene cada dos rondas y puede curarte una vez por desafío en lugar de atacar. En mundos con magia aprende Chispa en el depósito. Tras tres lanzamientos se desbloquea Barrera, que cuesta cuatro PM y protege durante dos rondas.
+
+La capa otorga dos puntos de defensa o tres si la refuerzas. Se desgasta al recibir daño en el desafío. Repararla cuesta dos monedas y reforzarla cuesta ocho. Las copias de capa comparten el mismo estado de equipo. Si los PV bajan a un tercio o menos tras un golpe, una herida aplica −2 a ataque y viaje hasta recibir cuidados o descansar.
+
+Prueba específica con `node test_duel.mjs`. La campaña clásica permanece separada.
+
 # Alfa 0.6 · Vecinos
 
 En campañas generadas, **Gente** muestra el edificio, sala y actividad. Buscar a un habitante lleva una hora y te desplaza a su ubicación. Si duerme o no se fía, puede rechazar la conversación. Al trabajar, esperar o entrar en un edificio, alguien puede acercarse si coincide contigo en la misma sala. Las conversaciones no interrumpen viajes, encuentros ni combates.
