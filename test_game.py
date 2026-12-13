@@ -32,6 +32,8 @@ with sync_playwright() as pw:
     js("action('Me llamo Diego');action('Examino la bolsa');startFight();fight('Escudo')")
     legacy = js("g")
     tab.goto(url)
+    tab.locator("#continue").click()
+    tab.wait_for_url("**/aethrion.html*")
     assert not errors, errors
     for k in legacy:
         if k != "people":
