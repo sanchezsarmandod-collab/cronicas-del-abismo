@@ -1,3 +1,13 @@
+# Crónicas del Abismo · Alfa 0.5
+
+En una campaña procedural, escribe «Entrar en el mercado» o toca el edificio. En Puestos compra pan, bálsamo o una capa. En Almacén vende objetos o abre un puesto por 35 monedas. Su renta de 0 a 4 monedas depende de la escasez y el riesgo. Compra una vivienda en el patio por 25 monedas para dormir gratis en esa localidad.
+
+En el taller puedes transformar lavanda en bálsamo. Si hay magia, visita Depósito para aprender Chispa. El desafío del banco de trabajo puede ser mortal. Acércate para golpear, protégete para recuperar maná o retírate. Comer y dormir evitan penalizaciones a partir de 75 puntos de hambre o fatiga. Abre Noticias para consultar las últimas 36 novedades.
+
+Las salas son fichas interactivas. Sus servicios se pueden usar aunque el responsable esté ausente. El stock de la tienda es ilimitado. Las órdenes admiten frases concretas como «trabajar», «hablar con Lúa», «entrar en el taller», «viajar a» seguido del nombre de un destino vecino y «explorar» en un paraje. Configuración permite comprobar el adaptador WebGPU. No instala ningún modelo.
+
+Para las pruebas adicionales ejecuta `node test_life.mjs`. Usa la misma raíz y entorno descritos abajo.
+
 # Crónicas del Abismo · Alfa 0.4
 
 En una campaña procedural existente o nueva, toca un edificio del plano para entrar. Cada movimiento local cuesta una hora. Los puntos dorados indican quién está dentro o en la calle. La lista de habitantes permite conversar directamente como en 0.3.

@@ -1,3 +1,4 @@
+import { basics } from "./rpg.js";
 export const fields = {
   name: ["Nombre", "Ena", "Oriel", "Lino", "Mara"],
   age: ["Edad", 24, 19, 36, 58],
@@ -29,7 +30,7 @@ export const fields = {
   companion: ["Compañero (opcional)", "", "Nube", "Soren"],
 };
 export function createHero(data, town) {
-  const hero = { id: "hero", ...data };
+  const hero = { id: "hero", ...basics, ...data };
   hero.culture ||= town.culture;
   hero.faith ||= town.faith;
   hero.gold =

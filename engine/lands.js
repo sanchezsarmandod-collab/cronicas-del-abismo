@@ -1,3 +1,4 @@
+import { daily, region } from "./life.js";
 import { picker } from "./world.js";
 const types = [
   ["Monte", 8, "cristal de roca"],
@@ -74,6 +75,8 @@ export const price = (t, s) => Math.max(1, t.price + (s.shifts?.[t.id] ?? 0));
 export function tick(c, hours) {
   const { state: s, world: w } = c;
   const end = s.hours + hours;
+  s.hero.hunger = Math.min(100, s.hero.hunger + hours * 3);
+  s.hero.fatigue = Math.min(100, s.hero.fatigue + hours * 2);
   for (
     let day = Math.floor(s.hours / 24) + 1;
     day <= Math.floor(end / 24);
@@ -89,6 +92,7 @@ export function tick(c, hours) {
         Math.min(6, (s.shifts[town.id] || 0) + change),
       );
     }
+    for (const town of w.towns) daily(w, s, town, day);
   }
   s.hours = end;
 }
@@ -97,7 +101,11 @@ export function encounter(c, roll) {
     t = w.towns[s.place];
   const sky = weather(w, t, s.hours);
   const traveling = !!s.trip;
-  if (roll() > (traveling ? 8 : 4) + (sky === "Despejado" ? 0 : 3)) return;
+  if (
+    roll() >
+    (traveling ? 8 + region(s, t).risk : 4) + (sky === "Despejado" ? 0 : 3)
+  )
+    return;
   const index = (roll() - 1) % t.people.length,
     n = t.people[index];
   const location = s.trip?.name || (s.wild ? district(w, t).name : t.name);

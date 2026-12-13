@@ -1,3 +1,11 @@
+# Alfa 0.5 · Vida cotidiana
+
+- Nuevos campos opcionales de progreso, necesidades, combate, región, propiedades y salas en el esquema 3. Se completan al cargar la partida y su checkpoint. Aethrion mantiene el esquema 1.
+- Salas y servicios, equipo, consumibles, comercio, profesión, vivienda, ingresos diarios, noticias y respuesta local a crisis.
+- Relaciones autónomas básicas, fichas de habitantes, órdenes por texto y diagnóstico WebGPU.
+- Desafío por turnos con victoria, retirada, derrota y reanudación.
+- Plan único con criterios de cierre y limitaciones en ROADMAP.md.
+
 # Alfa 0.4 · Caminos
 
 - Planos locales con cuatro o seis edificios y ubicación horaria de los residentes.

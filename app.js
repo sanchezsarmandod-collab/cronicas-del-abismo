@@ -1,3 +1,4 @@
+import { interpret } from "./engine/intents.js";
 import { generate, settings, picker } from "./engine/world.js";
 import { fields } from "./engine/character.js";
 import { begin } from "./engine/state.js";
@@ -150,11 +151,30 @@ function run(op) {
         manage();
       }
       break;
+    case "gpu": {
+      const result = $("#gpu");
+      result.textContent = "Comprobando adaptador…";
+      Promise.resolve()
+        .then(() => navigator.gpu?.requestAdapter())
+        .then((a) => {
+          result.textContent = a
+            ? "Adaptador WebGPU disponible. No hay un modelo instalado."
+            : "WebGPU no disponible. El motor por reglas sigue operativo.";
+        })
+        .catch(
+          () =>
+            (result.textContent =
+              "No se pudo iniciar WebGPU. Puedes jugar con el motor local."),
+        );
+      break;
+    }
     case "prefs":
       show(
         '<h2>Configuración</h2><p>Tamaño del texto en este dispositivo</p><div class="row">' +
           [16, 18, 21].map((v) => b(v + " px", "size:" + v)).join("") +
           "</div>" +
+          b("Comprobar WebGPU", "gpu") +
+          '<p id="gpu" role="status"></p>' +
           b("Volver", "home"),
       );
       break;
@@ -237,6 +257,14 @@ main.onsubmit = (e) => {
   e.preventDefault();
   safe(() => {
     const data = Object.fromEntries(new FormData(e.target));
+    if (e.target.id === "intent") {
+      const action = interpret(campaign, data.action);
+      if (action) run(action);
+      else
+        $("#hint").textContent =
+          "Acción desconocida, ambigua o no disponible aquí. No pasa el tiempo.";
+      return;
+    }
     if (e.target.id === "world") {
       const { seed, ...values } = data;
       world = generate(seed, values);

@@ -1,3 +1,5 @@
+import { identity, region } from "./life.js";
+import { rooms, shop, penalty } from "./rpg.js";
 import { demand, road, district, position, weather, price } from "./lands.js";
 import { fields } from "./character.js";
 export const esc = (v) =>
@@ -142,10 +144,136 @@ function journeyPanel(c, t) {
       : "";
   return (
     place({ ...home, price: price(home, s) }) +
-    `<div class="row">${button("Trabajar · 6 h", "work")}${button("Dormir · 2 ◈", "rest", "", h.gold < 2)}${button("Esperar · 2 h", "wait")}</div>
- <h3>Habitantes</h3>${home.people.map((p, i) => `<p>${button(p.name, "talk:" + i)}<br><small>${esc(p.job)} · Confianza ${p.trust} · ${esc(d.names[position(i, s.hours, d.names.length)] || "Calle")}</small></p>`).join("")}
+    `<div class="row">${button("Trabajar · 6 h", "work")}${sleepButton(s)}${button("Esperar · 2 h", "wait")}</div>
+ ${interior(w, home, s, d)}
+ <h3>Habitantes</h3>${home.people.map((p, i) => resident(w, s, home, p, i, d)).join("")}
  ${request}<h3>Alrededores</h3>${button(d.name + " · " + d.hours + " h", "trail", "primary")}`
   );
+}
+
+function resident(w, s, t, n, i, d) {
+  const a = identity(w, n);
+  const kin = t.people.find((p) => p.id === n.kin || p.kin === n.id);
+  return `<div class="resident"><svg width="58" height="74" viewBox="0 0 58 74" aria-hidden="true">
+ <rect width="58" height="74" rx="28" fill="#303638"/><circle cx="29" cy="31" r="26" fill="none" stroke="#c7a767"/>
+ <path fill="${a.coat}" d="M0 74Q4 49 29 48Q54 49 58 74Z"/>
+ <path fill="${a.skin}" d="M12 23Q29 2 46 23L42 44L29 54L16 44Z"/>
+ <path fill="${a.hair}" d="M10 37Q4 7 30 9Q49 8 48 36L36 19L15 29Z"/>
+ <path stroke="#362326" stroke-width="3" d="M18 32h6M34 32h6M25 43h8"/>
+ <path fill="#ceb070" d="M29 55l5 6-5 6-5-6Z"/></svg>
+ <div>${button(n.name, "talk:" + i)}<br><small>${esc(n.job)} · ${a.age} años · ${a.trait} · Confianza ${n.trust}<br>${esc(d.names[position(i, s.hours, d.names.length)] || "Calle")}</small></div></div>
+ <details><summary>Vínculos y memoria</summary>
+ <p>Familia · ${esc(kin?.name || "Sin datos")}</p>
+ ${t.people
+   .filter((p) => p !== n)
+   .map((p) => `<p>${esc(p.name)} · Afinidad ${esc(n.bonds?.[p.id] ?? 0)}</p>`)
+   .join("")}
+ <p>${esc(n.mem.at(-1) || "Sin recuerdos registrados.")}</p>
+ ${button("Compartir pan", "gift:" + i, "", !s.hero.items.includes("Pan"))}</details>`;
+}
+function sleepButton(s) {
+  const own = s.homes?.includes(s.place);
+  return button(
+    own ? "Dormir en casa" : "Dormir · 2 ◈",
+    "rest",
+    "",
+    !own && s.hero.gold < 2,
+  );
+}
+function interior(w, t, s, d) {
+  const b = s.building,
+    h = s.hero,
+    r = s.room || 0;
+  if (!rooms[b]) return "";
+  const occupants = t.people.filter(
+    (_, i) =>
+      position(i, s.hours, d.names.length) === b && (i + s.hours) % 2 === r,
+  );
+  const menu = [
+    [button("Comer · 2 ◈", "meal", "", h.gold < 2), sleepButton(s)],
+    [
+      shop(t, s)
+        .map(([name, cost], i) =>
+          button(name + " · " + cost + " ◈", "buy:" + i, "", h.gold < cost),
+        )
+        .join(""),
+      h.items
+        .map((name, i) => button("Vender " + name + " · 1 ◈", "sell:" + i))
+        .join("") || "Sin productos",
+    ],
+    [
+      "<p>El desafío puede causar la muerte.</p>" +
+        button("Desafiar al autómata", "challenge") +
+        button("Lavanda → Bálsamo", "craft", "", !h.items.includes("lavanda")),
+      w.settings.magic === "Nula"
+        ? "Mundo sin magia"
+        : h.learned
+          ? "Chispa aprendida"
+          : button("Aprender Chispa · 6 ◈", "learn", "", h.gold < 6),
+    ],
+  ];
+  const actions = [
+    menu[0],
+    menu[1],
+    [
+      "Hogar de " + esc(t.people[0].name),
+      s.homes?.includes(t.id)
+        ? sleepButton(s)
+        : button("Comprar vivienda · 25 ◈", "house", "", h.gold < 25),
+    ],
+    menu[2],
+    [button("Estudiar · 3 h", "read"), historyView(w)],
+    [
+      button("Sanar · 3 ◈", "heal", "", h.gold < 3),
+      button("Esperar · 2 h", "wait"),
+    ],
+  ];
+  return `<article class="rooms"><small>RESPONSABLE · ${esc(t.people[b % t.people.length].name)}</small><h3>${esc(d.names[b])}</h3>
+ <div class="row">${rooms[b].map((name, j) => button(name, "room:" + j, j === r ? "primary" : "")).join("")}</div>
+ <p>${occupants.map((n) => esc(n.name)).join(" · ") || "Sin residentes en esta sala"}</p><div class="row">${actions[b][r]}${b === 1 && r === 1 ? (s.stalls?.includes(t.id) ? "Puesto propio · 0 a 4 monedas diarias" : button("Abrir puesto · 35 ◈", "stall", "", h.gold < 35)) : ""}</div></article>`;
+}
+function pack(h) {
+  return `<details><summary>Inventario · ${h.items.length} objetos</summary>${
+    h.items
+      .map((item, i) => {
+        const effect =
+          item === "Pan"
+            ? "−45 hambre"
+            : item === "Bálsamo"
+              ? "+8 PV"
+              : item === "Capa"
+                ? h.cloak
+                  ? "Quitar capa"
+                  : "Equipar · +2 defensa"
+                : "";
+        return (
+          "<p>" +
+          esc(item) +
+          " " +
+          (effect
+            ? button(
+                effect,
+                "use:" + i,
+                "",
+                (item === "Pan" && !h.hunger) ||
+                  (item === "Bálsamo" && h.hp === h.max),
+              )
+            : "") +
+          "</p>"
+        );
+      })
+      .join("") || "Mochila vacía"
+  }</details>`;
+}
+function battlefield(s) {
+  const f = s.battle,
+    h = s.hero;
+  return `<section><small>TALLER · TURNO ${f.turn + 1}</small><h2>Autómata · ${f.hp} PV</h2>
+ <div class="arena">${[0, 1, 2, 3].map((i) => "<span>" + (i === 0 ? "Tú" : i === f.range ? "◆" : "·") + "</span>").join("")}</div>
+ <p>Distancia · ${f.range} casillas. Necesitas estar junto al rival para golpear.</p>
+ <p>${esc(s.log.at(-1))}</p><div class="row">
+ ${button("Acercarse", "step", "", f.range === 1)}${button("Golpear", "strike", "", f.range > 1)}${button("Protegerse", "guard")}
+ ${h.learned ? button("Chispa · 3 PM", "spark", "", h.mana < 3) : ""}${button("Retirarse", "leave")}</div></section>`;
 }
 
 export function play(c, selected) {
@@ -153,9 +281,18 @@ export function play(c, selected) {
     h = s.hero,
     t = w.towns[selected],
     home = w.towns[s.place];
-  return `<div class="row">${button("‹ Menú", "home")} ${button("Exportar JSON", "backup")}<small>${esc(w.name)} · ${esc(w.seed)}</small></div>
+  const status = region(s, home);
+  const head = `<div class="row">${button("‹ Menú", "home")} ${button("Exportar JSON", "backup")}<small>${esc(w.name)} · ${esc(w.seed)}</small></div>
  <h2>${esc(h.name)} · ${esc(home.name)}</h2><p>Día ${1 + Math.floor(s.hours / 24)} · ${s.hours % 24} h　 ◆ ${h.hp}/${h.max} PV　 ◈ ${h.gold} monedas</p>
  <small>${esc(weather(w, home, s.hours))} · ${esc(s.trip?.name || (s.wild ? district(w, home).name : home.land))}</small>
+ <p>Nivel ${h.level} · ${h.xp}/${30 * h.level} EXP · Hambre ${h.hunger}% · Fatiga ${h.fatigue}% ${h.learned ? " · " + h.mana + "/12 PM" : ""} ${penalty(h) ? " · −" + penalty(h) + " a las tiradas de ataque y viaje" : ""}</p>`;
+  if (s.battle) return head + battlefield(s);
+  return (
+    head +
+    `
+ ${!s.event && !s.dead ? pack(h) : ""}
+ ${!s.trip && !s.dead && !s.event ? `<form id="intent"><label>Acción local<input name="action" maxlength="140" required placeholder="${s.wild ? "Explorar, regresar…" : "Entrar en el mercado, trabajar, hablar con…"}"></label><div class="row"><button>Actuar</button><small id="hint" role="status">Órdenes breves en español · sin IA</small></div></form>` : ""}
+ <details><summary>Noticias · Riesgo local ${status.risk}/4 · Patrullas ${status.patrol} días</summary>${s.news?.map((text) => "<p>" + esc(text) + "</p>").join("") || "Sin novedades regionales."}</details>
  <div class="split"><div>
  ${!s.wild && !s.trip && !s.event && !s.dead && t === home ? localMap(w, home, s) : atlas(w, selected, s.place)}
  </div><section>${journeyPanel(c, t)}${s.event ? "" : "<p>" + esc(s.log.at(-1)) + "</p>"}</section></div>
@@ -189,5 +326,6 @@ export function play(c, selected) {
    .slice()
    .reverse()
    .map((v) => "<p>" + esc(v) + "</p>")
-   .join("")}</details>${historyView(w)}`;
+   .join("")}</details>${historyView(w)}`
+  );
 }
