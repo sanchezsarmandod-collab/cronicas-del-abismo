@@ -187,3 +187,12 @@ summary {
     font-size: 11px;
   }
 }
+progress {
+  width: 100%;
+  accent-color: #deb876;
+  height: 18px;
+}
+.map g[role]:hover path,
+.map g[role]:focus path {
+  stroke: #f5d994;
+}
