@@ -1,3 +1,10 @@
+# Alfa 0.5.1 · Interfaz de aventura
+
+- Apertura con un habitante local, tres respuestas y memoria en campañas nuevas.
+- Ilustración de día o noche, retratos e iconos compartidos con el escenario original.
+- Siete secciones durante el juego y cinco apartados para el creador.
+- Pruebas de navegación táctil, desbordamiento, persistencia del diálogo y regresión del escenario original.
+
 # Alfa 0.5 · Vida cotidiana
 
 - Nuevos campos opcionales de progreso, necesidades, combate, región, propiedades y salas en el esquema 3. Se completan al cargar la partida y su checkpoint. Aethrion mantiene el esquema 1.

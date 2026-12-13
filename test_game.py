@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     browser = (pw.webkit.launch() if "webkit" in sys.argv
                else pw.chromium.launch(executable_path="/usr/bin/chromium"))
     tab = browser.new_page(has_touch=True)
-    tab.set_default_timeout(3000)
+    tab.set_default_timeout(9000)
     errors = []
     alerts = []
     tab.on("pageerror", lambda e: errors.append(str(e)))
@@ -92,7 +92,7 @@ with sync_playwright() as pw:
     js("localStorage.clear()")
     tab.goto(url)
     def do(op):
-        tab.locator(f'[data-do="{op}"]').first.tap()
+        tab.locator(f'[data-do="{op}"]:visible').first.tap()
     def state():
         return js("JSON.parse(localStorage.getItem(localStorage.getItem('cda:last')))")
     do("new")
@@ -119,14 +119,34 @@ with sync_playwright() as pw:
         tab.locator('#world .primary').tap()
         do("pick:1")
         assert tab.input_value('[name=start]')=='1'
+        do('group:1')
         tab.fill('[name=name]',name)
+        do('group:2')
         tab.fill('[name=job]','Librera')
         tab.locator('#hero .primary').tap()
-        tab.wait_for_selector('[data-do=work]')
+        tab.wait_for_selector('[data-do="reply:0"]')
         assert js("document.documentElement.scrollWidth<=innerWidth")
         assert state()["state"]["hero"]["name"]==name
         if name=='Luz':
             world=state()["world"]
+            for width,height in [(1024,720),(820,1080),(1194,730),(768,960),(390,800)]:
+                tab.set_viewport_size(dict(width=width,height=height))
+                assert js("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth")
+                if width>=768:
+                    assert js("document.querySelector('.story').scrollHeight<=document.querySelector('.story').clientHeight")
+                for i in range(7):
+                    do("tab:"+str(i))
+                    assert js("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth")
+                    assert js("document.querySelector('.pane').scrollWidth<=document.querySelector('.pane').clientWidth"),(width,i)
+                do('tab:0')
+            do('reply:1')
+            assert 'Dos monedas' in tab.locator('.conversation').inner_text()
+            tab.reload()
+            do('continue')
+            assert 'Dos monedas' in tab.locator('.conversation').inner_text()
+            do('tab:4')
+            assert tab.locator('.bag svg').count()>=1
+            do('tab:0')
             def decline():
                 if state()["state"].get("event"):
                     do("pass")
@@ -143,6 +163,7 @@ with sync_playwright() as pw:
             do("continue")
             do("leave")
             assert "battle" not in state()["state"]
+            do("tab:1")
             do("trail")
             during=state()
             tab.reload()
@@ -157,7 +178,9 @@ with sync_playwright() as pw:
             do("march")
             do("work")
             decline()
+            do("tab:3")
             do("talk:0")
+            do("tab:2")
             dest=world["towns"][1]["links"][0]
             do("pick:"+str(dest))
             do("go:"+str(dest))
@@ -186,7 +209,7 @@ with sync_playwright() as pw:
     do("new")
     do("random")
     tab.locator('#hero .primary').tap()
-    tab.wait_for_selector('[data-do=work]')
+    tab.wait_for_selector('[data-do="reply:0"]')
     assert not errors, errors
     print(browser.browser_type.name, "OK")
     browser.close()

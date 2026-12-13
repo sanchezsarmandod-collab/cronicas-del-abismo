@@ -1,3 +1,4 @@
+import { greeting } from "./scene.js";
 import { createHero } from "./character.js";
 import { intro } from "./narrative.js";
 export function snapshot(world, state) {
@@ -11,7 +12,9 @@ export function begin(world, data) {
     hero,
     place,
     hours: 0,
-    log: [intro(hero, town)],
+    log: [intro(hero, town), greeting(town)],
+    opening: true,
+    speaker: 0,
     dead: false,
   };
   return { schema: 3, world, state, checkpoint: snapshot(world, state) };

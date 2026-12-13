@@ -1,3 +1,4 @@
+import { answer } from "./scene.js";
 import { duel, service, penalty, gain, defeat } from "./rpg.js";
 import { region } from "./life.js";
 import {
@@ -26,6 +27,10 @@ export function act(c, action, id, roll = d20) {
     here = w.towns[s.place],
     o = w.settings;
   if (s.dead) return;
+  if (action === "reply") return answer(c, id);
+  delete s.opening;
+  delete s.speaker;
+  if (action === "talk") s.speaker = id;
   if (s.battle) return duel(c, action, roll);
   if (s.event) {
     if (action === "help" || action === "pass") resolve(c, action === "help");

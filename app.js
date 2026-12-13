@@ -16,6 +16,7 @@ import {
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   file = $("[type=file]");
+let tab = 0;
 let key, campaign, world, selected, slots, last;
 const show = (html) => {
   main.innerHTML = html;
@@ -49,6 +50,7 @@ function open(k) {
     return;
   }
   selected = campaign.state.place;
+  tab = 0;
   show(play(campaign, selected));
 }
 const randomSeed = () => crypto.randomUUID().slice(0, 8);
@@ -68,15 +70,16 @@ function character() {
   const locations = world.towns
     .map((t) => `<option value="${t.id}">${esc(t.name)}</option>`)
     .join("");
-  show(`<small>02 / ${esc(world.settings.theme)} · SEMILLA ${esc(world.seed)}</small><h2>${esc(world.name)}</h2>
- <div class="split">${atlas(world, 0)}<article id="place">${place(world.towns[0])}Selecciona tu inicio en el mapa.</article></div>
- ${historyView(world)}${b("Editar mundo", "edit")}
+  show(`<div class="builder"><small>02 / ${esc(world.settings.theme)} · SEMILLA ${esc(world.seed)}</small><h2>${esc(world.name)}</h2>
+ <div class="pages">${["Inicio", "Identidad", "Oficio", "Trasfondo", "Equipo"].map((name, i) => b(name, "group:" + i, i === 0 ? "primary" : "")).join("")}</div>
+ <div data-group="0"><div class="split">${atlas(world, 0)}<article id="place">${place(world.towns[0])}Selecciona tu inicio en el mapa.</article></div>
+ ${b("Editar mundo", "edit")}</div>
  <form id="hero"><div class="row"><h2>Crea tu personaje</h2>${b("Personaje al azar", "roll")}</div>
- <section class="grid"><label>Lugar de inicio<select name="start">${locations}</select></label><label>Nacimiento<select name="birth">${locations}</select></label>
+ <section class="grid"><label data-group="0">Lugar de inicio<select name="start">${locations}</select></label><label data-group="0">Nacimiento<select name="birth">${locations}</select></label>
  ${Object.entries(fields)
    .map(
-     ([k, [label, value]]) =>
-       `<label>${label}<input name="${k}" value="${esc(value)}" ${typeof value === "number" ? 'type="number" required min="' + (k === "age" ? 1 : 0) + '" max="' + (["wit", "strength"].includes(k) ? 20 : 9999) + '"' : 'maxlength="300" list="list-' + k + '"'} ${k === "name" ? "required" : ""}><datalist id="list-${k}">${fields[
+     ([k, [label, value]], idx) =>
+       `<label hidden data-group="${idx < 6 ? 1 : idx < 12 ? 2 : idx < 18 ? 3 : 4}">${label}<input name="${k}" value="${esc(value)}" ${typeof value === "number" ? 'type="number" required min="' + (k === "age" ? 1 : 0) + '" max="' + (["wit", "strength"].includes(k) ? 20 : 9999) + '"' : 'maxlength="300" list="list-' + k + '"'} ${k === "name" ? "required" : ""}><datalist id="list-${k}">${fields[
          k
        ]
          .slice(1)
@@ -84,7 +87,7 @@ function character() {
          .join("")}</datalist></label>`,
    )
    .join("")}</section>
- <p>La fuerza determina los PV y el ingenio ayuda en ruta. Una profesión mejora los ingresos. Puedes dejar vacíos clase, profesión y compañero.</p><button class="primary">Comenzar campaña</button></form>`);
+ <p data-group="2" hidden>La fuerza determina los PV y el ingenio ayuda en ruta. Una profesión mejora los ingresos. Puedes dejar vacíos clase, profesión y compañero.</p><button class="primary" type="submit">Comenzar campaña</button><div data-group="0">${historyView(world)}</div></form></div>`);
 }
 function pickStart(id) {
   $("#hero").elements.start.value = id;
@@ -210,11 +213,24 @@ function run(op) {
       pickStart(pick(world.towns).id);
       break;
     }
+    case "tab":
+      tab = i;
+      selected = campaign.state.place;
+      main.innerHTML = play(campaign, selected, tab);
+      break;
+    case "group":
+      document
+        .querySelectorAll("[data-group]")
+        .forEach((el) => (el.hidden = Number(el.dataset.group) !== i));
+      document
+        .querySelectorAll(".pages button")
+        .forEach((el, j) => el.classList.toggle("primary", i === j));
+      break;
     case "pick":
       if ($("#hero")) pickStart(i);
       else {
         selected = i;
-        main.innerHTML = play(campaign, i);
+        main.innerHTML = play(campaign, i, tab);
       }
       break;
     default: {
@@ -223,7 +239,22 @@ function run(op) {
       db.write(key, next);
       campaign = next;
       selected = next.state.place;
-      main.innerHTML = play(next, selected);
+      const s = next.state;
+      if (
+        s.event ||
+        s.trip ||
+        s.battle ||
+        s.dead ||
+        ["talk", "march", "trail", "reply", "go", "leave"].includes(cmd)
+      )
+        tab = 0;
+      else if (
+        cmd === "enter" ||
+        cmd === "room" ||
+        ((cmd === "pass" || cmd === "help") && s.building >= 0)
+      )
+        tab = 1;
+      main.innerHTML = play(next, selected, tab);
     }
   }
 }
@@ -250,6 +281,14 @@ document.addEventListener("keydown", (e) => {
     safe(() => run(e.target.dataset.do));
   }
 });
+main.addEventListener(
+  "invalid",
+  (e) => {
+    const label = e.target.closest("[data-group]");
+    if (label) run("group:" + label.dataset.group);
+  },
+  true,
+);
 main.onchange = (e) => {
   if (e.target.name === "start") pickStart(+e.target.value);
 };
