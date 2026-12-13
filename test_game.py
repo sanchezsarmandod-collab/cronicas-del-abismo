@@ -232,6 +232,11 @@ with sync_playwright() as pw:
     tab.locator('#intent button').tap()
     c=state()
     assert c['world']['towns'][c['state']['place']]['people'][0]['social']['Familiaridad']==1
+    assert c['state']['chat']['used']==[0]
+    do('respond:1')
+    do('respond:4')
+    assert 'chat' not in state()['state']
+    assert state()['state']['hours']==6
     assert not errors, errors
     print(browser.browser_type.name, "OK")
     browser.close()
