@@ -34,7 +34,11 @@ for (const size of settings.size[1])
     act(game, "rest");
     const copy = structuredClone(game.state);
     const people = structuredClone(w.towns[route].people);
+    while(game.state.hours%24<6||game.state.hours%24>=21)act(game,"wait",0,()=>20)
     act(game, "talk", 0);
+    assert(game.state.chat)
+    act(game,"respond",0)
+    assert(w.towns[route].people[0].personal.length)
     assert.notDeepEqual(w.towns[route].people, people);
     game.state.hero.hp = 1;
     act(game, "go", 0, () => 20);

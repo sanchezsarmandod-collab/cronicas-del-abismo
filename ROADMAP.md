@@ -7,14 +7,18 @@ El juego es un motor de vida y RPG sin historia obligatoria. Aethrion es un esce
 | 0.3 · Campañas | Menú, guardados separados, azar, creador, semillas, atlas y antecedentes | Conservar las pruebas de aislamiento y compatibilidad en cada versión. |
 | 0.4 · Geografía | Mapas locales, rutas por etapas, parajes, encuentros y envíos | Planos variados con zoom, ríos, relieve y fronteras, navegación, más edificios y rutas alternativas. |
 | 0.5 · Edificios y vida | Dos salas por edificio, responsables, ocupación por hora, compra y venta, vivienda, puesto, riesgo regional y noticias | Interiores espaciales, aforos, propietarios con cuentas, empleados por turnos, mobiliario utilizable, existencias y obras. |
-| 0.6 · Habitantes | Retratos por semilla, edad adulta, tres rasgos, parentesco básico, recuerdos, horarios y afinidad entre vecinos | Recorridos continuos, decisiones por necesidades, profesiones, conocimiento local, ocho dimensiones sociales y conversaciones iniciadas por NPC en mundos generados. |
+| 0.6 · Habitantes | Rutinas por sala, rasgos y oficios, conversación espontánea local, memoria, afinidad y siete indicadores de relación con el jugador. | Desplazamiento continuo, necesidades individuales completas, difusión de noticias, atracción y relaciones más complejas. |
 | 0.7 · RPG común | Necesidades, progresión, capa, consumibles, receta, desafío d20, movimiento, defensa y Chispa | Compartir reglas con Aethrion. Añadir iniciativa, cobertura, resistencias, aliados, magia ampliada, estados, heridas, peso, rareza, durabilidad y más recetas. |
 | 0.8 · Economía y construcción | Precios, retrasos de suministros, patrullas, vivienda y rentas básicas | Simular producción, nóminas, impuestos, construcción, terrenos, contratos, escuelas, salud y justicia con testigos. |
 | 0.9 · Familias y política | Lazos iniciales y respuesta automática del consejo | Envejecimiento, cortejo consentido, matrimonios, divorcio, adopción, hijos, herencia, sucesión, genealogías, facciones, elecciones, diplomacia y guerras. |
 | 0.10 · Narración | Órdenes breves validadas y diagnóstico WebGPU sin descargas | Medir WebLLM en iPad, limitar memoria, validar propuestas contra las reglas, ofrecer conversación libre y alternativa sin modelo. |
 | 1.0 · Estabilidad | Aplicación estática y regresión en Chromium y WebKit | IndexedDB y rescate de partidas, instalación PWA, modo sin red, rendimiento con mundos grandes, accesibilidad, equilibrio y pruebas físicas en Safari. |
 
-## Pruebas de aceptación de la siguiente entrega
+## Alfa 0.6 · Alcance y pruebas de aceptación
+
+La ubicación del residente se calcula en cada turno y coincide en el plano, la ficha y el interior. Se simulan el comercio y el consumo de pan en otras localidades. Los turnos se aplican al mercado. La posada, el taller y los otros servicios aún no requieren personal. Las entregas afectan al comerciante cuando está de turno. La representación de las salas sigue siendo esquemática.
+
+Pruebas para conservar en la siguiente entrega
 
 1. Elegir un residente, seguir su recorrido entre dos habitaciones y localizarlo después de recargar.
 2. Cerrar un negocio al acabar el turno y comprobar que solo atiende el personal presente.
