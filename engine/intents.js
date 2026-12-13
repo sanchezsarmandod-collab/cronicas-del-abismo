@@ -10,6 +10,12 @@ export function interpret(c, text) {
     t = w.towns[s.place],
     q = normalize(text);
   if (s.dead || s.trip || s.event || s.battle || !q) return;
+  if (s.opening) {
+    if (/^(busco trabajo|quiero trabajar|trabajo)$/.test(q)) return "reply:0";
+    if (/^(necesito alojamiento|alojamiento|busco posada)$/.test(q))
+      return "reply:1";
+    if (/^(solo estoy de paso|de paso)$/.test(q)) return "reply:2";
+  }
   if (s.wild)
     return (
       {

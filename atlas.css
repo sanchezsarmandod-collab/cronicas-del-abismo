@@ -222,3 +222,337 @@ progress {
   color: #e2bf7c;
   border: 1px solid #ab9564;
 }
+body:has(.game) {
+  min-height: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+body:has(.game) header {
+  display: none;
+}
+body:has(.game) #notice:not(:empty) {
+  position: fixed;
+  bottom: 5px;
+  background: #181818;
+  padding: 12px;
+  z-index: 4;
+}
+main:has(.game) {
+  padding: 0;
+  width: min(1180px, 96%);
+  height: 100%;
+}
+.game {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0 max(14px, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.game > * {
+  min-width: 0;
+}
+.game button {
+  padding: 9px 14px;
+}
+.hud,
+.game nav,
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hud {
+  justify-content: space-between;
+  color: #d8c59f;
+}
+.hud b {
+  color: #f5ddb0;
+  font-size: 1.2rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 25%;
+}
+.hud button {
+  background: transparent;
+  border: none;
+}
+.game nav {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid #89724d;
+}
+.game nav button {
+  background: transparent;
+  border: none;
+  color: #d4c9af;
+  border-radius: 0;
+  padding: 8px 2px;
+}
+.game nav button[aria-pressed="true"] {
+  background: linear-gradient(transparent, #a578373d);
+  box-shadow: inset 0 -3px #e7bf79;
+  color: #ffe4a8;
+}
+.pane,
+.story {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.scene {
+  height: 100%;
+  display: grid;
+  grid-template-rows: clamp(108px, 27vh, 255px) minmax(0, 1fr) auto;
+  background: #111a1e;
+  border: 1px solid #756145;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.horizon {
+  position: relative;
+  display: flex;
+  align-items: end;
+  isolation: isolate;
+  padding: 1.5rem;
+  border-bottom: 1px solid #a88853;
+}
+.vista,
+.horizon:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.horizon:after {
+  content: "";
+  background: linear-gradient(60deg, #091319eb, transparent 70%);
+}
+.horizon h2 {
+  font-size: clamp(28px, 3.6vw, 46px);
+  margin: 5px 0;
+  color: #ffebbd;
+}
+.story {
+  padding: clamp(14px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  background: radial-gradient(ellipse at top left, #263032, transparent 75%);
+}
+.conversation {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+}
+.conversation p {
+  font-size: clamp(19px, 2vw, 24px);
+  line-height: 1.5;
+  margin: 0.5em 0;
+  max-width: 56ch;
+}
+.portrait {
+  display: block;
+  flex: none;
+  border-radius: 48% 48% 5px 5px;
+  border: 3px double #cdad73;
+  width: 100px;
+}
+.conversation .portrait {
+  width: clamp(95px, 16vh, 178px);
+}
+.story .choices {
+  margin-top: 1.3rem;
+}
+#intent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 16px 3%;
+  border-top: 1px solid #695b42;
+  background: #0d1619;
+}
+#intent input {
+  margin: 0;
+  background: #192427;
+}
+#hint {
+  grid-column: 1/-1;
+}
+#hint:empty {
+  display: none;
+}
+.local,
+.roster {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.local > div {
+  min-width: 0;
+}
+.local .map {
+  max-height: 48dvh;
+}
+.bag {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+}
+.bag p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #1a2426;
+  border: 1px solid #77634b;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 0;
+}
+.bag svg {
+  width: 54px;
+  flex: none;
+}
+.bag button {
+  margin-left: auto;
+}
+.record {
+  border-bottom: 1px solid #8d754d66;
+  padding: 12px;
+}
+@media (max-width: 860px) {
+  .game nav button {
+    font-size: 15px;
+  }
+  .roster,
+  .local {
+    grid-template-columns: 1fr;
+  }
+  .local .map {
+    max-height: 36dvh;
+  }
+  .resident .portrait {
+    width: 80px;
+  }
+}
+@media (max-width: 640px) {
+  .hud {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .hud b {
+    display: none;
+  }
+  .hud button {
+    padding: 4px;
+  }
+  .game nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .game nav button {
+    font-size: 14px;
+  }
+  .game {
+    gap: 5px;
+    padding-top: 2px;
+  }
+  .scene {
+    grid-template-rows: 116px minmax(0, 1fr) auto;
+  }
+  .conversation {
+    align-items: start;
+    gap: 12px;
+  }
+  .conversation .portrait {
+    width: 77px;
+  }
+  .conversation h2 {
+    font-size: 21px;
+  }
+  .conversation p {
+    font-size: 17px;
+  }
+  .choices {
+    gap: 5px;
+  }
+  .choices button {
+    font-size: 15px;
+  }
+  .story .choices {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 660px) {
+  .scene {
+    grid-template-rows: 0 minmax(0, 1fr) auto;
+  }
+  .horizon {
+    visibility: hidden;
+  }
+  .game {
+    gap: 3px;
+    padding: 0;
+  }
+  .conversation .portrait {
+    width: 80px;
+  }
+  .story {
+    padding: 12px;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+.builder .map {
+  max-height: 37dvh;
+}
+.builder .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.builder .row {
+  margin: 8px 0;
+}
+.builder h2 {
+  font-size: 1.3rem;
+}
+.builder .pages {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.builder .pages button {
+  flex: auto;
+  padding: 7px;
+}
+.builder .primary[type="submit"] {
+  width: 100%;
+}
+main:has(.builder) {
+  padding-top: 10px;
+}
+@media (max-width: 740px) {
+  .builder .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media(min-width:761px){
+ body:has(.builder) header{padding:3px 0}
+ .builder{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+ .builder>small,.builder>h2,.builder>.pages{grid-column:1/-1}
+ .builder>.pages{margin-bottom:5px}
+ .builder .split{display:block}
+ .builder .map{max-height:31dvh}
+ .builder #place{padding:10px 14px;margin:6px 0}
+ .builder #place p{margin:2px 0}
+ .builder #place h2{display:inline;margin-left:8px}
+ .builder:not(:has(div[data-group="0"][hidden])) .grid{grid-template-columns:1fr}
+ .builder:has(div[data-group="0"][hidden]) #hero{grid-column:1/-1}
+}

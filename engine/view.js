@@ -1,3 +1,4 @@
+import { face, icon, panorama, replies } from "./scene.js";
 import { identity, region } from "./life.js";
 import { rooms, shop, penalty } from "./rpg.js";
 import { demand, road, district, position, weather, price } from "./lands.js";
@@ -144,24 +145,14 @@ function journeyPanel(c, t) {
       : "";
   return (
     place({ ...home, price: price(home, s) }) +
-    `<div class="row">${button("Trabajar · 6 h", "work")}${sleepButton(s)}${button("Esperar · 2 h", "wait")}</div>
- ${interior(w, home, s, d)}
- <h3>Habitantes</h3>${home.people.map((p, i) => resident(w, s, home, p, i, d)).join("")}
- ${request}<h3>Alrededores</h3>${button(d.name + " · " + d.hours + " h", "trail", "primary")}`
+    `${request}<h3>Alrededores</h3>${button(d.name + " · " + d.hours + " h", "trail", "primary")}`
   );
 }
 
 function resident(w, s, t, n, i, d) {
   const a = identity(w, n);
   const kin = t.people.find((p) => p.id === n.kin || p.kin === n.id);
-  return `<div class="resident"><svg width="58" height="74" viewBox="0 0 58 74" aria-hidden="true">
- <rect width="58" height="74" rx="28" fill="#303638"/><circle cx="29" cy="31" r="26" fill="none" stroke="#c7a767"/>
- <path fill="${a.coat}" d="M0 74Q4 49 29 48Q54 49 58 74Z"/>
- <path fill="${a.skin}" d="M12 23Q29 2 46 23L42 44L29 54L16 44Z"/>
- <path fill="${a.hair}" d="M10 37Q4 7 30 9Q49 8 48 36L36 19L15 29Z"/>
- <path stroke="#362326" stroke-width="3" d="M18 32h6M34 32h6M25 43h8"/>
- <path fill="#ceb070" d="M29 55l5 6-5 6-5-6Z"/></svg>
- <div>${button(n.name, "talk:" + i)}<br><small>${esc(n.job)} · ${a.age} años · ${a.trait} · Confianza ${n.trust}<br>${esc(d.names[position(i, s.hours, d.names.length)] || "Calle")}</small></div></div>
+  return `<div class="resident">${face(w, n)} <div>${button("Hablar con " + n.name, "talk:" + i)}<br><small>${esc(n.job)} · ${a.age} años · ${a.trait} · Confianza ${n.trust}<br>${esc(d.names[position(i, s.hours, d.names.length)] || "Calle")}</small></div></div>
  <details><summary>Vínculos y memoria</summary>
  <p>Familia · ${esc(kin?.name || "Sin datos")}</p>
  ${t.people
@@ -233,7 +224,7 @@ function interior(w, t, s, d) {
  <p>${occupants.map((n) => esc(n.name)).join(" · ") || "Sin residentes en esta sala"}</p><div class="row">${actions[b][r]}${b === 1 && r === 1 ? (s.stalls?.includes(t.id) ? "Puesto propio · 0 a 4 monedas diarias" : button("Abrir puesto · 35 ◈", "stall", "", h.gold < 35)) : ""}</div></article>`;
 }
 function pack(h) {
-  return `<details><summary>Inventario · ${h.items.length} objetos</summary>${
+  return `<h2>Inventario · ${h.items.length} objetos</h2><div class="bag">${
     h.items
       .map((item, i) => {
         const effect =
@@ -248,6 +239,7 @@ function pack(h) {
                 : "";
         return (
           "<p>" +
+          icon(item) +
           esc(item) +
           " " +
           (effect
@@ -263,7 +255,7 @@ function pack(h) {
         );
       })
       .join("") || "Mochila vacía"
-  }</details>`;
+  }</div>`;
 }
 function battlefield(s) {
   const f = s.battle,
@@ -276,41 +268,56 @@ function battlefield(s) {
  ${h.learned ? button("Chispa · 3 PM", "spark", "", h.mana < 3) : ""}${button("Retirarse", "leave")}</div></section>`;
 }
 
-export function play(c, selected) {
+const tabs = [
+  "Aventura",
+  "Lugar",
+  "Mapa",
+  "Gente",
+  "Mochila",
+  "Personaje",
+  "Diario",
+];
+function scene(c, home) {
+  const { world: w, state: s } = c;
+  const n = home.people[s.speaker];
+  const special = s.event || s.trip || s.wild || s.dead;
+  const line = s.log.at(-1);
+  const dialogue = n && line.startsWith(n.name + " — ");
+  const who = dialogue ? n : s.hero;
+  const quote = dialogue ? line.slice(n.name.length + 3) : line;
+  return `<div class="scene">
+ <div class="horizon">${panorama(w, home, s)}
+ <div><small>${esc(home.realm)} · ${esc(weather(w, home, s.hours))}</small><h2>${esc(s.trip?.name || (s.wild ? district(w, home).name : home.name))}</h2></div></div>
+ <div class="story" aria-live="polite">
+ ${
+   special
+     ? journeyPanel(c, home) + (s.event ? "" : "<p>" + esc(line) + "</p>")
+     : `
+ <div class="conversation">${face(w, who)}<div><small>${esc(who.job || "Viajero")}</small><h2>${esc(who.name)}</h2>
+ <p>${dialogue ? "«" + esc(quote) + "»" : esc(quote)}</p></div></div>
+ <div class="choices">${
+   s.opening
+     ? replies.map((label, i) => button(label, "reply:" + i)).join("")
+     : button("Trabajar · 6 h", "work") +
+       sleepButton(s) +
+       button("Esperar · 2 h", "wait") +
+       button("Explorar el lugar", "tab:1") + button("Conversar", "tab:3")
+ }</div>`
+ }
+ </div>
+ ${!s.trip && !s.dead && !s.event ? `<form id="intent"><input name="action" aria-label="Acción o respuesta" maxlength="140" required placeholder="${s.opening ? "Responde o escribe una acción…" : s.wild ? "Explorar, regresar…" : "Ej. Entrar en el mercado…"}"><button class="primary">Actuar</button><small id="hint" role="status"></small></form>` : ""}
+ </div>`;
+}
+export function play(c, selected, tab = 0) {
   const { world: w, state: s } = c,
     h = s.hero,
+    home = w.towns[s.place],
     t = w.towns[selected],
-    home = w.towns[s.place];
-  const status = region(s, home);
-  const head = `<div class="row">${button("‹ Menú", "home")} ${button("Exportar JSON", "backup")}<small>${esc(w.name)} · ${esc(w.seed)}</small></div>
- <h2>${esc(h.name)} · ${esc(home.name)}</h2><p>Día ${1 + Math.floor(s.hours / 24)} · ${s.hours % 24} h　 ◆ ${h.hp}/${h.max} PV　 ◈ ${h.gold} monedas</p>
- <small>${esc(weather(w, home, s.hours))} · ${esc(s.trip?.name || (s.wild ? district(w, home).name : home.land))}</small>
- <p>Nivel ${h.level} · ${h.xp}/${30 * h.level} EXP · Hambre ${h.hunger}% · Fatiga ${h.fatigue}% ${h.learned ? " · " + h.mana + "/12 PM" : ""} ${penalty(h) ? " · −" + penalty(h) + " a las tiradas de ataque y viaje" : ""}</p>`;
-  if (s.battle) return head + battlefield(s);
-  return (
-    head +
-    `
- ${!s.event && !s.dead ? pack(h) : ""}
- ${!s.trip && !s.dead && !s.event ? `<form id="intent"><label>Acción local<input name="action" maxlength="140" required placeholder="${s.wild ? "Explorar, regresar…" : "Entrar en el mercado, trabajar, hablar con…"}"></label><div class="row"><button>Actuar</button><small id="hint" role="status">Órdenes breves en español · sin IA</small></div></form>` : ""}
- <details><summary>Noticias · Riesgo local ${status.risk}/4 · Patrullas ${status.patrol} días</summary>${s.news?.map((text) => "<p>" + esc(text) + "</p>").join("") || "Sin novedades regionales."}</details>
- <div class="split"><div>
- ${!s.wild && !s.trip && !s.event && !s.dead && t === home ? localMap(w, home, s) : atlas(w, selected, s.place)}
- </div><section>${journeyPanel(c, t)}${s.event ? "" : "<p>" + esc(s.log.at(-1)) + "</p>"}</section></div>
- ${
-   s.trip || s.wild || s.event || s.dead
-     ? ""
-     : `<h3>Rutas desde ${esc(home.name)}</h3>
- <div class="row">${home.links
-   .map((i) => {
-     const r = road(w, home, w.towns[i], h);
-     return button(
-       w.towns[i].name + " · " + r.name + " · " + r.hours + " h",
-       "pick:" + i,
-     );
-   })
-   .join("")}</div>
- ${t === home ? atlas(w, selected, s.place) : ""}`
- }
+    d = district(w, home),
+    status = region(s, home);
+  const busy = s.dead || s.event || s.trip || s.wild || s.battle;
+  const stats = `<p>Nivel ${h.level} · ${h.xp}/${30 * h.level} EXP · Hambre ${h.hunger}% · Fatiga ${h.fatigue}% ${h.learned ? " · " + h.mana + "/12 PM" : ""} ${penalty(h) ? " · −" + penalty(h) + " a las tiradas de ataque y viaje" : ""}</p>`;
+  const sheet = `<h2>${esc(h.name)}</h2>${stats}
  <details><summary>Reglas de campaña</summary><p>${esc(w.settings.theme)} · Magia ${esc(w.settings.magic)} · ${esc(w.settings.politics)} · Tecnología ${esc(w.settings.tech)}</p><p>Hostilidad ${esc(w.settings.danger)} · Dificultad ${esc(w.settings.difficulty)} · Muerte ${esc(w.settings.death)} · Ritmo ${esc(w.settings.pace)}</p></details>
  <details><summary>Ficha y pertenencias</summary><div class="grid">${Object.entries(
    fields,
@@ -322,10 +329,27 @@ export function play(c, selected) {
    .join(
      "",
    )}</div><p>Nacimiento · ${esc(w.towns[h.birth].name)} · Inicio · ${esc(w.towns[h.start].name)}</p></details>
- <details><summary>Diario · ${s.log.length} entradas</summary>${s.log
+<p>Semilla · ${esc(w.seed)}</p>`;
+  const journal = `<h2>Diario</h2>
+ <details><summary>Noticias · Riesgo local ${status.risk}/4 · Patrullas ${status.patrol} días</summary>${s.news?.map((text) => "<p>" + esc(text) + "</p>").join("") || "Sin novedades regionales."}</details>
+ ${historyView(w)}${s.log
    .slice()
    .reverse()
-   .map((v) => "<p>" + esc(v) + "</p>")
-   .join("")}</details>${historyView(w)}`
-  );
+   .map((v) => '<p class="record">' + esc(v) + "</p>")
+   .join("")}`;
+  let content;
+  if (tab === 6) content = journal;
+  else if (tab === 5) content = sheet;
+  else if (tab === 4) content = pack(h);
+  else if (s.battle) content = battlefield(s);
+  else if (tab === 1 && !busy)
+    content = `<div class="local"><div>${localMap(w, home, s)}</div><div>${interior(w, home, s, d) || place({ ...home, price: price(home, s) })}<p role="status">${esc(s.log.at(-1))}</p>${button(d.name + " · " + d.hours + " h", "trail")}</div></div>`;
+  else if (tab === 2)
+    content = `<div class="local"><div>${atlas(w, selected, s.place)}</div><div>${busy ? "<p>Vuelve a Aventura para continuar.</p>" : journeyPanel(c, t) + `<h3>Caminos desde ${esc(home.name)}</h3><div class="choices">${home.links.map((i) => button(w.towns[i].name + " · " + road(w, home, w.towns[i], h).hours + " h", "pick:" + i)).join("")}</div>`}</div></div>`;
+  else if (tab === 3 && !busy)
+    content = `<h2>Habitantes de ${esc(home.name)}</h2><div class="roster">${home.people.map((p, i) => "<article>" + resident(w, s, home, p, i, d) + "</article>").join("")}</div>`;
+  else content = scene(c, home);
+  return `<div class="game"><div class="hud">${button("‹ Menú", "home")}<b>${esc(h.name)}</b><span>PV ${h.hp}/${h.max}</span><span>◈ ${h.gold}</span><span>Día ${1 + Math.floor(s.hours / 24)} · ${s.hours % 24} h</span>${button("Exportar", "backup")}</div>
+ <nav aria-label="Secciones de campaña">${tabs.map((label, i) => `<button data-do="tab:${i}" aria-pressed="${i === tab}" ${busy && ([1, 3].includes(i) || (i === 4 && (s.dead || s.event || s.battle))) ? "disabled" : ""}>${label}</button>`).join("")}</nav>
+ <div class="pane" data-panel="${tab}">${content}</div></div>`;
 }
