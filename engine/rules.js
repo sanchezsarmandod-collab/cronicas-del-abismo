@@ -11,7 +11,7 @@ import {
   price,
 } from "./lands.js";
 import { arrival } from "./narrative.js";
-import { greet, initiate, respond } from "./neighbors.js";
+import { nearby, greet, initiate, respond } from "./neighbors.js";
 import { snapshot } from "./state.js";
 function d20() {
   const value = new Uint8Array(1);
@@ -48,6 +48,8 @@ export function act(c, action, id, roll = d20) {
       "sell",
       "meal",
       "craft",
+      "mend",
+      "reinforce",
       "learn",
       "heal",
       "gift",
@@ -55,7 +57,7 @@ export function act(c, action, id, roll = d20) {
       "read",
     ].includes(action)
   )
-    return service(c, action, id);
+    return service(c, action, id, roll);
   let message;
   if (!s.trip) {
     const site = district(w, here);
@@ -153,12 +155,13 @@ export function act(c, action, id, roll = d20) {
     h.hp = h.max;
     tick(c, 8);
     h.fatigue = 0;
+    h.wound = false;
     if (h.learned) h.mana = 12;
     message =
       "Descansas ocho horas." +
       (o.death === "Checkpoint" ? " Punto de retorno guardado." : "");
   } else if (action === "talk" && here.people[id]) {
-    tick(c, 1);
+    if (!nearby(w, s, here, id)) tick(c, 1);
     return greet(c, id);
   } else return;
   s.log.push(message);

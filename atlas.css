@@ -543,16 +543,86 @@ main:has(.builder) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media(min-width:761px){
- body:has(.builder) header{padding:3px 0}
- .builder{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
- .builder>small,.builder>h2,.builder>.pages{grid-column:1/-1}
- .builder>.pages{margin-bottom:5px}
- .builder .split{display:block}
- .builder .map{max-height:31dvh}
- .builder #place{padding:10px 14px;margin:6px 0}
- .builder #place p{margin:2px 0}
- .builder #place h2{display:inline;margin-left:8px}
- .builder:not(:has(div[data-group="0"][hidden])) .grid{grid-template-columns:1fr}
- .builder:has(div[data-group="0"][hidden]) #hero{grid-column:1/-1}
+@media (min-width: 761px) {
+  body:has(.builder) header {
+    padding: 3px 0;
+  }
+  .builder {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+  .builder > small,
+  .builder > h2,
+  .builder > .pages {
+    grid-column: 1/-1;
+  }
+  .builder > .pages {
+    margin-bottom: 5px;
+  }
+  .builder .split {
+    display: block;
+  }
+  .builder .map {
+    max-height: 31dvh;
+  }
+  .builder #place {
+    padding: 10px 14px;
+    margin: 6px 0;
+  }
+  .builder #place p {
+    margin: 2px 0;
+  }
+  .builder #place h2 {
+    display: inline;
+    margin-left: 8px;
+  }
+  .builder:not(:has(div[data-group="0"][hidden])) .grid {
+    grid-template-columns: 1fr;
+  }
+  .builder:has(div[data-group="0"][hidden]) #hero {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .windowLight {
+    animation: glow 4s ease-in-out infinite alternate;
+  }
+  .fall {
+    opacity: 0.46;
+    animation: rain 0.9s linear infinite;
+  }
+  .snow {
+    animation-duration: 5s;
+  }
+  .mist {
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .conversation .portrait {
+    animation: appear 0.28s ease-out;
+  }
+  @keyframes rain {
+    to {
+      transform: translate(-45px, 260px);
+    }
+  }
+  @keyframes glow {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: translate(70px, 8px);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.65;
+      transform: translateY(4px);
+    }
+  }
 }

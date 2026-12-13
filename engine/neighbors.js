@@ -110,7 +110,7 @@ export function greet(c, i, initiated = false) {
   const trait = identity(w, n).trait;
   n.lastChat = s.hours;
   const last = n.personal?.at(-1);
-  const prefix = last ? "Recuerdo que " + last + " " : "";
+  const prefix = last ? "Recuerdo que " + last + ". " : "";
   let line;
   if (n.trust < 0 || n.social?.Resentimiento > 3) {
     line = "Hoy prefiero que me dejes en paz.";
@@ -165,7 +165,8 @@ export function respond(c, id) {
     t = w.towns[s.place],
     i = s.chat?.i,
     n = t.people[i];
-  if (!n || !topics[id] || !nearby(w, s, t, i)) return;
+  if (!n || !topics[id] || s.chat.used?.includes(id) || !nearby(w, s, t, i))
+    return;
   const trait = identity(w, n).trait;
   const day = Math.floor(s.hours / 24);
   const fresh = n.spokeDay !== day;
@@ -256,5 +257,9 @@ export function respond(c, id) {
     s.hero.name + " — " + (id === 2 ? "Te dejo este pan." : topics[id]),
     n.name + " — " + line,
   );
-  delete s.chat;
+  if (id === 4 || id === 5) delete s.chat;
+  else {
+    s.chat.used ??= [];
+    s.chat.used.push(id);
+  }
 }
