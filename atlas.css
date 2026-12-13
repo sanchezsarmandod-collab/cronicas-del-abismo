@@ -196,3 +196,29 @@ progress {
 .map g[role]:focus path {
   stroke: #f5d994;
 }
+.resident {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.resident svg {
+  flex: none;
+}
+.rooms {
+  background: linear-gradient(120deg, #423426, #242728);
+  border: 3px double #a28355;
+}
+.arena {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: radial-gradient(#414c48, #1b2628);
+  margin: 18px 0;
+}
+.arena span {
+  text-align: center;
+  padding: 24px 0;
+  font-size: 26px;
+  color: #e2bf7c;
+  border: 1px solid #ab9564;
+}

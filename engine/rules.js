@@ -1,3 +1,5 @@
+import { duel, service, penalty, gain, defeat } from "./rpg.js";
+import { region } from "./life.js";
 import {
   freight,
   road,
@@ -24,10 +26,29 @@ export function act(c, action, id, roll = d20) {
     here = w.towns[s.place],
     o = w.settings;
   if (s.dead) return;
+  if (s.battle) return duel(c, action, roll);
   if (s.event) {
     if (action === "help" || action === "pass") resolve(c, action === "help");
     return;
   }
+  if (
+    [
+      "house",
+      "stall",
+      "use",
+      "room",
+      "buy",
+      "sell",
+      "meal",
+      "craft",
+      "learn",
+      "heal",
+      "gift",
+      "challenge",
+      "read",
+    ].includes(action)
+  )
+    return service(c, action, id);
   let message;
   if (!s.trip) {
     const site = district(w, here);
@@ -57,6 +78,7 @@ export function act(c, action, id, roll = d20) {
     if (s.trip) {
       s.trip.done = 0;
       delete s.building;
+      delete s.room;
     }
   }
   if (s.trip) {
@@ -85,22 +107,19 @@ export function act(c, action, id, roll = d20) {
       dc =
         { Baja: 2, Media: 5, Alta: 10 }[o.danger] +
         { Fácil: -2, Normal: 0, Difícil: 3 }[o.difficulty];
-    if (d + Math.floor((h.wit - 10) / 2) + (h.companion ? 2 : 0) < dc) {
+    if (
+      d + Math.floor((h.wit - 10) / 2) + (h.companion ? 2 : 0) - penalty(h) <
+      dc + region(s, here).risk
+    ) {
       h.hp -= 4;
       message += " Percance en ruta (d20 " + d + "). −4 PV.";
     }
     if (h.hp <= 0) {
-      if (o.death === "Permanente") {
-        s.dead = true;
-        message += " Fin de esta vida.";
-      } else {
-        const saved = structuredClone(c.checkpoint);
-        c.state = saved.state;
-        w.towns.forEach((t, i) => (t.people = saved.people[i]));
-        c.state.log.push("Has muerto. Regresas al último descanso.");
-        return;
-      }
+      s.log.push(message);
+      defeat(c);
+      return;
     }
+    gain(s, 2);
   } else if (
     action === "enter" &&
     Number.isInteger(id) &&
@@ -108,6 +127,7 @@ export function act(c, action, id, roll = d20) {
     id < district(w, here).names.length
   ) {
     s.building = id;
+    s.room = 0;
     tick(c, 1);
     message =
       id < 0
@@ -117,12 +137,15 @@ export function act(c, action, id, roll = d20) {
     const pay =
       price(here, s) + (h.job ? 2 : 0) + (o.tech === "Industrial" ? 1 : 0);
     h.gold += pay;
+    gain(s, 5);
     tick(c, 6);
-    message = "Jornada de trabajo · +" + pay + " monedas.";
-  } else if (action === "rest" && h.gold >= 2) {
-    h.gold -= 2;
+    message = "Jornada de trabajo · +" + pay + " monedas · +5 EXP.";
+  } else if (action === "rest" && (h.gold >= 2 || s.homes?.includes(s.place))) {
+    if (!s.homes?.includes(s.place)) h.gold -= 2;
     h.hp = h.max;
     tick(c, 8);
+    h.fatigue = 0;
+    if (h.learned) h.mana = 12;
     message =
       "Descansas ocho horas." +
       (o.death === "Checkpoint" ? " Punto de retorno guardado." : "");

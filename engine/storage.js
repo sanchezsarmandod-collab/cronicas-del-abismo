@@ -1,3 +1,4 @@
+import { basics } from "./rpg.js";
 import { settings } from "./world.js";
 const valid = (ok) => {
   if (!ok) throw Error("Partida dañada o versión incompatible");
@@ -51,6 +52,49 @@ export function check(data) {
   for (const s of [data.state, data.checkpoint.state]) {
     const h = s.hero;
     const town = towns[s.place];
+    for (const [k, v] of Object.entries(basics)) {
+      h[k] ??= v;
+      valid(typeof v === "boolean" ? typeof h[k] === "boolean" : integer(h[k]));
+    }
+    valid(
+      h.level >= 1 &&
+        h.level <= 100000 &&
+        h.xp < 30 * h.level &&
+        h.hunger <= 100 &&
+        h.fatigue <= 100 &&
+        h.mana <= 12 &&
+        (!h.cloak || h.items.includes("Capa")),
+    );
+    if (s.room !== undefined) valid([0, 1].includes(s.room));
+    for (const k of ["homes", "stalls"])
+      if (s[k])
+        valid(Array.isArray(s[k]) && s[k].every((i) => integer(i) && towns[i]));
+    if (s.news) valid(strings(s.news));
+    if (s.regions)
+      valid(
+        typeof s.regions === "object" &&
+          Object.values(s.regions).every((r) =>
+            [r.risk, r.shortage, r.patrol].every(integer),
+          ),
+      );
+    if (s.battle)
+      valid(
+        !s.dead &&
+          !s.trip &&
+          !s.event &&
+          !s.wild &&
+          [1, 2, 3].includes(s.battle.range) &&
+          integer(s.battle.turn) &&
+          integer(s.battle.hp) &&
+          s.battle.hp > 0,
+      );
+    for (const n of towns.flatMap((t) => t.people))
+      if (n.bonds)
+        valid(
+          typeof n.bonds === "object" &&
+            Object.values(n.bonds).every(Number.isSafeInteger),
+        );
+
     if (s.cargo) {
       const { to, from, due, pay } = s.cargo;
       valid(
