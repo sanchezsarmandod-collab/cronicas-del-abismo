@@ -1,3 +1,18 @@
+# Alfa 0.5.1 · Aventura
+
+![Inicio de una campaña en horizontal](docs/aventura.png)
+
+En las campañas generadas, Aventura abre el diálogo y reúne las acciones. Puedes responder tocando una frase o escribiéndola. También puedes explorar sin responder. El personaje recuerda tu elección. Las partidas anteriores conservan su escena y su diario.
+
+- **Lugar** muestra los edificios, las salas y sus servicios.
+- **Mapa** reúne los caminos, destinos y encargos de transporte.
+- **Gente** muestra retratos, vínculos y conversaciones.
+- **Mochila** reúne los objetos y sus acciones.
+- **Personaje** agrupa estadísticas, necesidades y reglas.
+- **Diario** conserva conversaciones, noticias e historia.
+
+El contenido largo se desplaza dentro del panel. La navegación sigue visible. En viaje o combate, vuelve a Aventura para continuar. Aethrion mantiene su interfaz original.
+
 # Crónicas del Abismo · Alfa 0.5
 
 En una campaña procedural, escribe «Entrar en el mercado» o toca el edificio. En Puestos compra pan, bálsamo o una capa. En Almacén vende objetos o abre un puesto por 35 monedas. Su renta de 0 a 4 monedas depende de la escasez y el riesgo. Compra una vivienda en el patio por 25 monedas para dormir gratis en esa localidad.
