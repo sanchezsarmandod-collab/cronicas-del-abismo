@@ -1,3 +1,13 @@
+# Crónicas del Abismo · Alfa 0.4
+
+En una campaña procedural existente o nueva, toca un edificio del plano para entrar. Cada movimiento local cuesta una hora. Los puntos dorados indican quién está dentro o en la calle. La lista de habitantes permite conversar directamente como en 0.3.
+
+Elige Alrededores para visitar el paraje local o una ruta del atlas para ir a otra población. Cada trayecto consume horas del juego en dos etapas. Puedes guardar y salir entre ambas. Explorar cuesta dos horas y puede añadir un recurso a las pertenencias. Regresar también lleva tiempo.
+
+Los precios cambian al pasar la medianoche. Cuando una población vecina con otro recurso tiene precios altos, puedes aceptar un envío. Entrega allí en 24 horas para cobrar la tarifa completa. Los encuentros ocasionales al trabajar, desplazarte, esperar o explorar son opcionales. Ayudar consume tiempo, mejora la confianza y puede abaratar el mercado.
+
+Los guardados procedurales de 0.3 siguen en el esquema 3. Los campos de viaje, edificio, encuentro, entorno, precios y carga se añaden al utilizarlos. Evita abrir una partida de 0.4 con versiones anteriores durante un viaje.
+
 # Crónicas del Abismo · Alfa 0.3
 
 Sirve la raíz con `python -m http.server 8000` y abre http://localhost:8000/. En GitHub Pages publica la raíz completa, incluida la carpeta engine. Los módulos requieren HTTP o HTTPS. Para mantener las partidas usa el mismo navegador y origen. No hay sincronización remota.

@@ -50,6 +50,43 @@ export function check(data) {
   );
   for (const s of [data.state, data.checkpoint.state]) {
     const h = s.hero;
+    const town = towns[s.place];
+    if (s.cargo) {
+      const { to, from, due, pay } = s.cargo;
+      valid(
+        integer(from) &&
+          integer(to) &&
+          towns[from].links.includes(to) &&
+          integer(due) &&
+          integer(pay),
+      );
+    }
+    if (s.trip) {
+      const j = s.trip;
+      valid(
+        integer(j.to) &&
+          (j.to === s.place || town.links.includes(j.to)) &&
+          integer(j.done) &&
+          integer(j.hours) &&
+          j.done < j.hours &&
+          typeof j.name === "string",
+      );
+    }
+    if (s.event) {
+      const e = s.event;
+      valid(
+        integer(e.index) &&
+          town.people[e.index] &&
+          integer(e.duration) &&
+          e.duration <= 3 &&
+          integer(e.reward) &&
+          typeof e.text === "string",
+      );
+    }
+    if (s.shifts) valid(Object.values(s.shifts).every(Number.isSafeInteger));
+    if (s.building != null)
+      valid(Number.isInteger(s.building) && s.building >= -1 && s.building < 6);
+
     valid(
       integer(s.place) &&
         towns[s.place] &&
