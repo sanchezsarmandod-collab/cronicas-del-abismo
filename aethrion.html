@@ -196,7 +196,8 @@
       }
     }</style
   ><link rel="stylesheet" href="court.css" />
-  <header><a style="color:#e5ce99;padding:12px" href="./">‹ Campañas</a>
+  <header>
+    <a style="color: #e5ce99; padding: 12px" href="./">‹ Campañas</a>
     <h1>✧ CRÓNICAS DEL ABISMO</h1>
     <small id="clock"></small>
   </header>
@@ -213,12 +214,14 @@
     servidor de juego
   </footer>
   <input type="file" id="file" accept="application/json" hidden />
-  <script src="classic.js"></script><script src="life.js"></script>
+  <script src="classic.js"></script>
+  <script src="life.js"></script>
   <script src="court.js"></script>
   <script>
-const slot = new URLSearchParams(location.search).get("slot")||"original";
-if(!/^(original|[a-f0-9-]{36})$/.test(slot)) throw Error("Campaña inválida");
-const key=classicKey(slot);
+    const slot = new URLSearchParams(location.search).get("slot") || "original";
+    if (!/^(original|[a-f0-9-]{36})$/.test(slot))
+      throw Error("Campaña inválida");
+    const key = classicKey(slot);
     let g = migrate(fresh()),
       storage = true,
       locked = false,
@@ -226,8 +229,11 @@ const key=classicKey(slot);
     try {
       let v = localStorage.getItem(key);
       if (v !== null) g = migrate(JSON.parse(v));
-else if(slot!=="original"){location.replace("./");throw Error()}
-localStorage.setItem("cda:last",key);
+      else if (slot !== "original") {
+        location.replace("./");
+        throw Error();
+      }
+      localStorage.setItem("cda:last", key);
     } catch (e) {
       storage = false;
       locked = true;

@@ -1,0 +1,136 @@
+import { settings } from "./world.js";
+const valid = (ok) => {
+  if (!ok) throw Error("Partida dañada o versión incompatible");
+};
+const integer = (n) => Number.isSafeInteger(n) && n >= 0;
+const strings = (a) =>
+  Array.isArray(a) && a.every((v) => typeof v === "string");
+export function check(data) {
+  if (data.schema === 1) return migrate(data);
+  valid(data.schema === 3 && data.world.version === 1);
+  const { towns, settings: o, seed, history } = data.world;
+  valid(
+    typeof seed === "string" &&
+      strings(history) &&
+      Object.entries(settings).every(([k, [, list]]) => list.includes(o[k])),
+  );
+  valid(Array.isArray(towns) && towns.length === Number(o.size));
+  towns.forEach((t, i) => {
+    valid(
+      t.id === i &&
+        [t.x, t.y, t.cost, t.price].every(integer) &&
+        Array.isArray(t.links) &&
+        t.links.every(
+          (j) => integer(j) && j !== i && towns[j].links.includes(i),
+        ),
+    );
+    valid(
+      Array.isArray(t.people) &&
+        t.people.length === +o.density &&
+        t.people.every((n) => strings(n.mem) && Number.isFinite(n.trust)),
+    );
+  });
+  const seen = new Set([0]);
+  for (const id of seen) for (const j of towns[id].links) seen.add(j);
+  valid(seen.size === towns.length);
+  valid(
+    Array.isArray(data.checkpoint.people) &&
+      data.checkpoint.people.length === towns.length &&
+      data.checkpoint.people.every(
+        (group, i) =>
+          Array.isArray(group) &&
+          group.length === +o.density &&
+          group.every(
+            (n, j) =>
+              n.id === towns[i].people[j].id &&
+              strings(n.mem) &&
+              Number.isFinite(n.trust),
+          ),
+      ),
+  );
+  for (const s of [data.state, data.checkpoint.state]) {
+    const h = s.hero;
+    valid(
+      integer(s.place) &&
+        towns[s.place] &&
+        strings(s.log) &&
+        integer(s.hours) &&
+        typeof s.dead === "boolean",
+    );
+    valid(
+      typeof h.name === "string" &&
+        strings(h.items) &&
+        integer(h.gold) &&
+        Number.isFinite(h.hp) &&
+        integer(h.max) &&
+        integer(+h.wit) &&
+        integer(+h.birth) &&
+        towns[+h.birth] &&
+        integer(+h.start) &&
+        towns[+h.start],
+    );
+  }
+  return data;
+}
+export function read(key) {
+  return check(JSON.parse(localStorage.getItem(key)));
+}
+export function list() {
+  const keys = Object.keys(localStorage).filter(
+    (k) => k === originalKey || /^cda:(classic|world):[a-f0-9-]{36}$/.test(k),
+  );
+  return keys.map((key) => {
+    try {
+      const c = read(key);
+      return {
+        key,
+        title:
+          c.schema === 1
+            ? "Aethrion · " + c.s.player.name
+            : c.world.name + " · " + c.state.hero.name,
+        detail:
+          c.schema === 1
+            ? "Turno " + c.s.turn + " · " + c.location
+            : "Semilla " + c.world.seed + " · " + c.state.hours + " h",
+      };
+    } catch {
+      return { key, title: "Partida ilegible · copia disponible", bad: true };
+    }
+  });
+}
+export function write(key, c) {
+  localStorage.setItem(key, JSON.stringify(c));
+  localStorage.setItem("cda:last", key);
+}
+export function insert(data) {
+  const file = data.format === "classic-backup" ? data : { game: data };
+  const game = check(file.game),
+    id = crypto.randomUUID();
+  const key = game.schema === 1 ? classicKey(id) : "cda:world:" + id;
+  if (file.checkpoint) {
+    valid(game.schema === 1);
+    localStorage.setItem(
+      key + "-checkpoint",
+      JSON.stringify(migrate(file.checkpoint)),
+    );
+  }
+  write(key, game);
+  return key;
+}
+export function download(key) {
+  let raw = localStorage.getItem(key);
+  const cp = localStorage.getItem(key + "-checkpoint");
+  if (cp)
+    try {
+      raw = JSON.stringify({
+        format: "classic-backup",
+        game: JSON.parse(raw),
+        checkpoint: JSON.parse(cp),
+      });
+    } catch {}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+  a.download = "Cronicas-" + key.replaceAll(":", "-") + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
