@@ -1,3 +1,13 @@
+# Alfa 0.6 · Vecinos
+
+En campañas generadas, **Gente** muestra el edificio, sala y actividad. Buscar a un habitante lleva una hora y te desplaza a su ubicación. Si duerme o no se fía, puede rechazar la conversación. Al trabajar, esperar o entrar en un edificio, alguien puede acercarse si coincide contigo en la misma sala. Las conversaciones no interrumpen viajes, encuentros ni combates.
+
+Responde desde Aventura con los botones o con órdenes como «¿Cómo estás?», «¿Qué se cuenta?» o «Pedir un favor». El personaje recuerda hasta seis temas personales recientes. La confianza, el hambre y las reservas condicionan sus respuestas. Los textos son locales y siguen reglas. El indicador de atracción sigue pendiente.
+
+El mercado atiende de 08:00 a 12:00 y de 14:00 a 18:00. Una persona por localidad intenta conseguir pan a las 7 y a las 19. La reposición depende de la escasez y los envíos. Cada campaña conserva comerciantes, existencias y conversaciones en el esquema 3. Los campos nuevos son opcionales al cargar versiones anteriores. El escenario clásico conserva su motor.
+
+Pruebas adicionales con `node test_neighbors.mjs`. Las de navegador también verifican que una conversación se pueda retomar y responder por texto.
+
 # Alfa 0.5.1 · Aventura
 
 ![Inicio de una campaña en horizontal](docs/aventura.png)

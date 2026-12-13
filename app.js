@@ -241,11 +241,14 @@ function run(op) {
       selected = next.state.place;
       const s = next.state;
       if (
+        s.chat ||
         s.event ||
         s.trip ||
         s.battle ||
         s.dead ||
-        ["talk", "march", "trail", "reply", "go", "leave"].includes(cmd)
+        ["respond", "talk", "march", "trail", "reply", "go", "leave"].includes(
+          cmd,
+        )
       )
         tab = 0;
       else if (

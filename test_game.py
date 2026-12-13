@@ -178,6 +178,8 @@ with sync_playwright() as pw:
             do("march")
             do("work")
             decline()
+            if state()["state"].get("chat"):
+                do("respond:4")
             do("tab:3")
             do("talk:0")
             do("tab:2")
@@ -210,6 +212,26 @@ with sync_playwright() as pw:
     do("random")
     tab.locator('#hero .primary').tap()
     tab.wait_for_selector('[data-do="reply:0"]')
+    do("reply:0")
+    # Place the fixture one hour before the plaza crossing.
+    js("""() => {
+      const key=localStorage.getItem('cda:last'), c=JSON.parse(localStorage.getItem(key))
+      c.state.hours=5
+      c.world.towns[c.state.place].people[0].trust=5
+      localStorage.setItem(key,JSON.stringify(c))
+    }""")
+    tab.reload()
+    do("continue")
+    do("tab:3")
+    do("talk:0")
+    assert state()["state"]["chat"]["i"]==0
+    tab.reload()
+    do("continue")
+    assert 'buscabas trabajo' in tab.locator('.conversation').inner_text()
+    tab.fill('#intent input','¿Cómo estás?')
+    tab.locator('#intent button').tap()
+    c=state()
+    assert c['world']['towns'][c['state']['place']]['people'][0]['social']['Familiaridad']==1
     assert not errors, errors
     print(browser.browser_type.name, "OK")
     browser.close()

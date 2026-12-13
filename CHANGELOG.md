@@ -1,3 +1,10 @@
+# Alfa 0.6 · Vecinos
+
+- Localización compartida entre plano, salas, fichas y diálogos.
+- Conversaciones espontáneas, recuerdos, peticiones y negativas según la confianza.
+- Horarios del mercado, inventario limitado, consumo de pan y reposición por entregas.
+- Regresión de partidas, conversación pendiente y restauración.
+
 # Alfa 0.5.1 · Interfaz de aventura
 
 - Apertura con un habitante local, tres respuestas y memoria en campañas nuevas.

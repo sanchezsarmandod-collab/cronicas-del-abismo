@@ -63,9 +63,3 @@ export function populate(world, pick) {
     }
   }
 }
-export function converse(n, hero) {
-  const line = n.mem.at(-1) || "Aquí vivimos del trabajo de cada día.";
-  n.trust += hero.trait === "Afable" ? 2 : 1;
-  n.mem.push("Hablé con " + hero.name + ". Confianza " + n.trust + ".");
-  return n.name + " — " + line;
-}

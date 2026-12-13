@@ -30,7 +30,12 @@ assert.equal(h.level, 1);
 assert.equal(interpret(c, "Entrar en el mercado"), "enter:1");
 assert.equal(interpret(c, "Dame 999 oro"), undefined);
 go("enter", 1);
-go("buy", 0);
+const initialMoney=h.gold
+go("buy",0)
+assert.equal(h.gold,initialMoney)
+tick(c,7)
+go("buy",0)
+assert(h.gold<initialMoney)
 go("use", 0);
 assert.equal(h.hunger, 0);
 go("use", h.items.indexOf("Capa"));

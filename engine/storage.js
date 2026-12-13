@@ -65,6 +65,24 @@ export function check(data) {
         h.mana <= 12 &&
         (!h.cloak || h.items.includes("Capa")),
     );
+    if (s.chat)
+      valid(
+        integer(s.chat.i) &&
+          town.people[s.chat.i] &&
+          s.speaker === s.chat.i &&
+          !s.event &&
+          !s.dead &&
+          !s.wild &&
+          !s.trip &&
+          !s.battle,
+      );
+    if (s.markets)
+      valid(
+        typeof s.markets === "object" &&
+          Object.values(s.markets).every(
+            (a) => Array.isArray(a) && a.length === 3 && a.every(integer),
+          ),
+      );
     if (s.room !== undefined) valid([0, 1].includes(s.room));
     for (const k of ["homes", "stalls"])
       if (s[k])
@@ -150,6 +168,24 @@ export function check(data) {
         integer(+h.start) &&
         towns[+h.start],
     );
+  }
+  for (const n of [
+    ...towns.flatMap((t) => t.people),
+    ...data.checkpoint.people.flat(),
+  ]) {
+    if (n.personal) valid(strings(n.personal));
+    if (n.social)
+      valid(
+        typeof n.social === "object" && Object.values(n.social).every(integer),
+      );
+    for (const k of [
+      "lastChat",
+      "deliveryDay",
+      "deliveryHour",
+      "favorDay",
+      "spokeDay",
+    ])
+      if (n[k] !== undefined) valid(integer(n[k]));
   }
   return data;
 }
