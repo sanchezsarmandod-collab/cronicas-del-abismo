@@ -1,7 +1,16 @@
+import {
+  axes,
+  stock,
+  attending,
+  locationOf,
+  topics,
+  nearby,
+  vendor,
+} from "./neighbors.js";
 import { face, icon, panorama, replies } from "./scene.js";
 import { identity, region } from "./life.js";
 import { rooms, shop, penalty } from "./rpg.js";
-import { demand, road, district, position, weather, price } from "./lands.js";
+import { demand, road, district, weather, price } from "./lands.js";
 import { fields } from "./character.js";
 export const esc = (v) =>
   String(v ?? "")
@@ -59,7 +68,7 @@ export const historyView = (w) =>
 function localMap(w, t, s) {
   const d = district(w, t),
     n = d.names.length;
-  const at = (i) => position(i, s.hours, n);
+  const at = (i) => locationOf(w, s, t, i).building;
   const selected = s.building ?? -1;
   const roof = [
     "#954f38",
@@ -151,16 +160,17 @@ function journeyPanel(c, t) {
 
 function resident(w, s, t, n, i, d) {
   const a = identity(w, n);
+  const spot = locationOf(w, s, t, i);
   const kin = t.people.find((p) => p.id === n.kin || p.kin === n.id);
-  return `<div class="resident">${face(w, n)} <div>${button("Hablar con " + n.name, "talk:" + i)}<br><small>${esc(n.job)} · ${a.age} años · ${a.trait} · Confianza ${n.trust}<br>${esc(d.names[position(i, s.hours, d.names.length)] || "Calle")}</small></div></div>
+  return `<div class="resident">${face(w, n)} <div>${button("Buscar a " + n.name + " · 1 h", "talk:" + i)}<br><small>${esc(n.job)} · ${a.age} años · ${a.trait} · Confianza ${n.trust}<br>${esc(d.names[spot.building] || "Calle")} · ${esc(rooms[spot.building]?.[spot.room] || "Plaza")}<br>${esc(spot.task)}</small></div></div>
  <details><summary>Vínculos y memoria</summary>
- <p>Familia · ${esc(kin?.name || "Sin datos")}</p>
+ <p>${axes.map((k) => k + " " + (n.social?.[k] ?? 0)).join(" · ")}</p><p>Familia · ${esc(kin?.name || "Sin datos")}</p>
  ${t.people
    .filter((p) => p !== n)
    .map((p) => `<p>${esc(p.name)} · Afinidad ${esc(n.bonds?.[p.id] ?? 0)}</p>`)
    .join("")}
  <p>${esc(n.mem.at(-1) || "Sin recuerdos registrados.")}</p>
- ${button("Compartir pan", "gift:" + i, "", !s.hero.items.includes("Pan"))}</details>`;
+ ${button("Compartir pan", "gift:" + i, "", !nearby(w, s, t, i) || !s.hero.items.includes("Pan"))}</details>`;
 }
 function sleepButton(s) {
   const own = s.homes?.includes(s.place);
@@ -178,14 +188,20 @@ function interior(w, t, s, d) {
   if (!rooms[b]) return "";
   const occupants = t.people.filter(
     (_, i) =>
-      position(i, s.hours, d.names.length) === b && (i + s.hours) % 2 === r,
+      locationOf(w, s, t, i).building === b &&
+      locationOf(w, s, t, i).room === r,
   );
   const menu = [
     [button("Comer · 2 ◈", "meal", "", h.gold < 2), sleepButton(s)],
     [
       shop(t, s)
         .map(([name, cost], i) =>
-          button(name + " · " + cost + " ◈", "buy:" + i, "", h.gold < cost),
+          button(
+            name + " ×" + stock(s, t)[i] + " · " + cost + " ◈",
+            "buy:" + i,
+            "",
+            h.gold < cost || !stock(s, t)[i],
+          ),
         )
         .join(""),
       h.items
@@ -219,9 +235,15 @@ function interior(w, t, s, d) {
       button("Esperar · 2 h", "wait"),
     ],
   ];
-  return `<article class="rooms"><small>RESPONSABLE · ${esc(t.people[b % t.people.length].name)}</small><h3>${esc(d.names[b])}</h3>
+  if (b === 1 && !attending(w, s, t)) {
+    const closed =
+      "<p>Mercado cerrado. Atención de 8 a 12 h y de 14 a 18 h.</p>" +
+      button("Esperar 2 h", "wait");
+    actions[1] = [closed, closed];
+  }
+  return `<article class="rooms"><small>RESPONSABLE · ${esc(t.people[b === 1 ? vendor(t) : b % t.people.length].name)}</small><h3>${esc(d.names[b])}</h3>
  <div class="row">${rooms[b].map((name, j) => button(name, "room:" + j, j === r ? "primary" : "")).join("")}</div>
- <p>${occupants.map((n) => esc(n.name)).join(" · ") || "Sin residentes en esta sala"}</p><div class="row">${actions[b][r]}${b === 1 && r === 1 ? (s.stalls?.includes(t.id) ? "Puesto propio · 0 a 4 monedas diarias" : button("Abrir puesto · 35 ◈", "stall", "", h.gold < 35)) : ""}</div></article>`;
+ <p>${occupants.map((n) => esc(n.name)).join(" · ") || "Sin residentes en esta sala"}</p><div class="row">${actions[b][r]}${b === 1 && r === 1 && attending(w, s, t) ? (s.stalls?.includes(t.id) ? "Puesto propio · 0 a 4 monedas diarias" : button("Abrir puesto · 35 ◈", "stall", "", h.gold < 35)) : ""}</div></article>`;
 }
 function pack(h) {
   return `<h2>Inventario · ${h.items.length} objetos</h2><div class="bag">${
@@ -296,16 +318,28 @@ function scene(c, home) {
  <div class="conversation">${face(w, who)}<div><small>${esc(who.job || "Viajero")}</small><h2>${esc(who.name)}</h2>
  <p>${dialogue ? "«" + esc(quote) + "»" : esc(quote)}</p></div></div>
  <div class="choices">${
-   s.opening
-     ? replies.map((label, i) => button(label, "reply:" + i)).join("")
-     : button("Trabajar · 6 h", "work") +
-       sleepButton(s) +
-       button("Esperar · 2 h", "wait") +
-       button("Explorar el lugar", "tab:1") + button("Conversar", "tab:3")
+   s.chat
+     ? topics
+         .map((label, i) =>
+           button(
+             i === 2 ? "Compartir pan" : label,
+             "respond:" + i,
+             "",
+             i === 2 && !s.hero.items.includes("Pan"),
+           ),
+         )
+         .join("")
+     : s.opening
+       ? replies.map((label, i) => button(label, "reply:" + i)).join("")
+       : button("Trabajar · 6 h", "work") +
+         sleepButton(s) +
+         button("Esperar · 2 h", "wait") +
+         button("Explorar el lugar", "tab:1") +
+         button("Conversar", "tab:3")
  }</div>`
  }
  </div>
- ${!s.trip && !s.dead && !s.event ? `<form id="intent"><input name="action" aria-label="Acción o respuesta" maxlength="140" required placeholder="${s.opening ? "Responde o escribe una acción…" : s.wild ? "Explorar, regresar…" : "Ej. Entrar en el mercado…"}"><button class="primary">Actuar</button><small id="hint" role="status"></small></form>` : ""}
+ ${!s.trip && !s.dead && !s.event ? `<form id="intent"><input name="action" aria-label="Acción o respuesta" maxlength="140" required placeholder="${s.chat ? "Pregunta cómo está o pide un favor…" : s.opening ? "Responde o escribe una acción…" : s.wild ? "Explorar, regresar…" : "Ej. Entrar en el mercado…"}"><button class="primary">Actuar</button><small id="hint" role="status"></small></form>` : ""}
  </div>`;
 }
 export function play(c, selected, tab = 0) {

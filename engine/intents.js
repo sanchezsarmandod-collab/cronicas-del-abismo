@@ -10,6 +10,16 @@ export function interpret(c, text) {
     t = w.towns[s.place],
     q = normalize(text);
   if (s.dead || s.trip || s.event || s.battle || !q) return;
+  if (s.chat) {
+    const reply = [
+      "como estas",
+      "que se cuenta",
+      "compartir pan",
+      "pedir un favor",
+      "despedirme",
+    ].indexOf(q.replace(/[¿?¡!]/g, ""));
+    if (reply >= 0) return "respond:" + reply;
+  }
   if (s.opening) {
     if (/^(busco trabajo|quiero trabajar|trabajo)$/.test(q)) return "reply:0";
     if (/^(necesito alojamiento|alojamiento|busco posada)$/.test(q))

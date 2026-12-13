@@ -11,7 +11,7 @@ import {
   price,
 } from "./lands.js";
 import { arrival } from "./narrative.js";
-import { converse } from "./society.js";
+import { greet, initiate, respond } from "./neighbors.js";
 import { snapshot } from "./state.js";
 function d20() {
   const value = new Uint8Array(1);
@@ -28,9 +28,11 @@ export function act(c, action, id, roll = d20) {
     o = w.settings;
   if (s.dead) return;
   if (action === "reply") return answer(c, id);
+  if (action === "respond") return respond(c, id);
+  delete s.chat;
   delete s.opening;
   delete s.speaker;
-  if (action === "talk") s.speaker = id;
+
   if (s.battle) return duel(c, action, roll);
   if (s.event) {
     if (action === "help" || action === "pass") resolve(c, action === "help");
@@ -76,6 +78,7 @@ export function act(c, action, id, roll = d20) {
       tick(c, 2);
       s.log.push("Pasan dos horas.");
       encounter(c, roll);
+      initiate(c);
       return;
     } else if (s.wild) return;
     else if (["load", "deliver", "cancel"].includes(action))
@@ -155,10 +158,11 @@ export function act(c, action, id, roll = d20) {
       "Descansas ocho horas." +
       (o.death === "Checkpoint" ? " Punto de retorno guardado." : "");
   } else if (action === "talk" && here.people[id]) {
-    message = converse(here.people[id], h);
     tick(c, 1);
+    return greet(c, id);
   } else return;
   s.log.push(message);
   if (!s.dead && ["work", "enter"].includes(action)) encounter(c, roll);
+  if (["work", "enter"].includes(action)) initiate(c);
   if (action === "rest") c.checkpoint = snapshot(w, s);
 }

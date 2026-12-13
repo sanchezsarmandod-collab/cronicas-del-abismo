@@ -50,6 +50,9 @@ export function answer(c, id) {
   ][id];
   s.log.push(n.name + " — " + line);
   n.mem.push(s.hero.name + " me dijo «" + replies[id] + "».");
+  n.personal = [
+    ["buscabas trabajo", "buscabas alojamiento", "estabas de paso"][id],
+  ];
   n.trust += Number(id !== 2);
   s.speaker = 0;
 }

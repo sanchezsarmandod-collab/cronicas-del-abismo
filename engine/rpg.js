@@ -1,3 +1,4 @@
+import { stock, attending, replenish, nearby } from "./neighbors.js";
 import { tick, price } from "./lands.js";
 import { identity, region } from "./life.js";
 export const basics = {
@@ -168,15 +169,26 @@ export function service(c, action, id) {
     s.room = id;
     return;
   }
+  if (["buy", "sell", "stall"].includes(action) && !attending(w, s, t)) {
+    log("El mercado está cerrado.");
+    return;
+  }
   if (action === "buy" && b === 1 && !s.room) {
     const offer = shop(t, s)[id];
-    if (!offer || offer[1] > h.gold) return;
+    if (!offer || offer[1] > h.gold || !stock(s, t)[id]) return;
+    replenish(s, t, 0);
+    s.markets[t.id][id]--;
     h.gold -= offer[1];
     h.items.push(offer[0]);
     log("Compras " + offer[0] + ".");
   } else if (action === "sell" && b === 1 && s.room === 1 && h.items[id]) {
     if (h.items[id] === "Capa") h.cloak = false;
     const item = h.items.splice(id, 1)[0];
+    const k = shop(t, s).findIndex(([name]) => name === item);
+    if (k >= 0) {
+      replenish(s, t, 0);
+      s.markets[t.id][k]++;
+    }
     h.gold++;
     log("Vendes " + item + " por una moneda.");
   } else if (action === "meal" && b === 0 && !s.room && h.gold >= 2) {
@@ -215,10 +227,19 @@ export function service(c, action, id) {
     h.gold -= 3;
     h.hp = h.max;
     log("Recuperas la salud en el santuario.");
-  } else if (action === "gift" && t.people[id] && h.items.includes("Pan")) {
+  } else if (
+    action === "gift" &&
+    t.people[id] &&
+    nearby(w, s, t, id) &&
+    h.items.includes("Pan")
+  ) {
     const n = t.people[id];
     h.items.splice(h.items.indexOf("Pan"), 1);
     n.trust += identity(w, n).trait === "Cauto" ? 1 : 2;
+    n.hungry = false;
+    n.personal ??= [];
+    n.personal.push("compartiste tu pan conmigo");
+    n.personal = n.personal.slice(-6);
     n.mem.push(h.name + " compartió pan conmigo.");
     log(n.name + " acepta el pan.");
   } else if (action === "challenge" && b === 3 && !s.room) {

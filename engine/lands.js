@@ -1,3 +1,4 @@
+import { meals, replenish, vendor } from "./neighbors.js";
 import { daily, region } from "./life.js";
 import { picker } from "./world.js";
 const types = [
@@ -43,13 +44,6 @@ export function district(w, t) {
     name: kind + " de " + suffix + " · " + t.name,
   };
 }
-export function position(i, hours, count) {
-  const h = (hours + i) % 24;
-  if (h < 6 || h >= 21) return 2;
-  if (h === 6 || h === 12 || h === 18) return -1;
-  if (h > 18) return 0;
-  return (i + (h < 12 ? 1 : 3)) % count;
-}
 export function road(w, from, to, h) {
   const pair = [from.id, to.id].sort((a, b) => a - b);
   const pick = picker(w.seed + "/road/" + pair.join("-"));
@@ -75,6 +69,7 @@ export const price = (t, s) => Math.max(1, t.price + (s.shifts?.[t.id] ?? 0));
 export function tick(c, hours) {
   const { state: s, world: w } = c;
   const end = s.hours + hours;
+  let cursor = s.hours;
   s.hero.hunger = Math.min(100, s.hero.hunger + hours * 3);
   s.hero.fatigue = Math.min(100, s.hero.fatigue + hours * 2);
   for (
@@ -82,6 +77,8 @@ export function tick(c, hours) {
     day <= Math.floor(end / 24);
     day++
   ) {
+    meals(w, s, cursor, day * 24);
+    cursor = day * 24;
     for (const town of w.towns) {
       const change = picker(w.seed + "/trade/" + day + "/" + town.id)([
         -1, 0, 1,
@@ -92,8 +89,13 @@ export function tick(c, hours) {
         Math.min(6, (s.shifts[town.id] || 0) + change),
       );
     }
-    for (const town of w.towns) daily(w, s, town, day);
+    for (const town of w.towns) {
+      daily(w, s, town, day);
+      if (s.markets?.[town.id] && region(s, town).shortage < 2)
+        replenish(s, town, 2);
+    }
   }
+  meals(w, s, cursor, end);
   s.hours = end;
 }
 export function encounter(c, roll) {
@@ -204,6 +206,11 @@ export function freight(c, action) {
     const payment = s.hours <= s.cargo.due ? s.cargo.pay : 2;
     s.shifts ??= {};
     s.hero.gold += payment;
+    replenish(s, t, 3);
+    const trader = t.people[vendor(t)];
+    trader.deliveryHour = s.hours;
+    trader.deliveryDay = Math.floor(s.hours / 24);
+    trader.mem.push(s.hero.name + " reabasteció el mercado.");
     s.shifts[t.id] = Math.max(1 - t.price, (s.shifts[t.id] || 0) - 2);
     const n = t.people[0];
     n.trust++;
