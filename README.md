@@ -1,12 +1,22 @@
-# cronicas-del-abismo
+# Crónicas del Abismo · Alfa 0.3
 
-## Alfa 0.2
+Sirve la raíz con `python -m http.server 8000` y abre http://localhost:8000/. En GitHub Pages publica la raíz completa, incluida la carpeta engine. Los módulos requieren HTTP o HTTPS. Para mantener las partidas usa el mismo navegador y origen. No hay sincronización remota.
 
-Desde la raíz, ejecuta `python -m http.server 8000` y abre http://localhost:8000/. No se requieren dependencias para jugar. Antes de cambiar de navegador u origen, exporta el JSON en Guardado. La importación sustituye también el checkpoint.
+- **Continuar** reconoce la partida original en `cda-local-alpha-1`. Se añaden campos de 0.2 en memoria y se persisten en la siguiente acción. Se conserva la clave antigua del checkpoint. No borres ese espacio si quieres seguir usando la versión anterior.
+- **Administrar campañas** permite exportar la partida y su checkpoint juntos. La importación del menú crea un espacio con UUID nuevo. Dentro de Aethrion el importador clásico sigue sustituyendo el espacio abierto y su checkpoint.
+- **Nueva partida** ofrece Vareth, un mundo configurable o una vida aleatoria editable. Repite semilla y ajustes para obtener el mismo mundo inicial. Las tiradas posteriores son independientes. Pulsa una localidad conectada y confirma el viaje. También hay botones de ruta.
+- La fuerza aumenta PV, el ingenio y un compañero reducen el riesgo, Orientación acorta viajes, Afable mejora la confianza, la profesión aumenta el salario y el origen económico modifica el capital. Nacimiento, apariencia, herencia y varios campos libres son descriptivos. El compañero procedural es un nombre con bonificación. La magia ambiental no concede hechizos.
+- Con muerte permanente se bloquean nuevas acciones. El checkpoint alternativo devuelve estado y recuerdos al inicio o al último descanso. Exporta periódicamente. localStorage tiene cuota limitada. Evita editar una campaña en dos pestañas.
 
-Consulta [el plan y la auditoría](ROADMAP.md) y [los cambios](CHANGELOG.md).
+## Arquitectura
 
-## Regresión
+`app.js` coordina menú y formularios. En `engine/`, world genera la red, character crea al protagonista, society simula antecedentes y conversaciones, state crea campañas y snapshots, rules resuelve acciones, narrative redacta resultados, storage valida y persiste y view dibuja el atlas y las fichas. El formato 3 guarda el mundo completo y su versión de generador. Los IDs locales de nodos y habitantes son estables dentro de cada espacio.
+
+El adaptador de esquema 1 está en classic.js. Aethrion conserva su propia interfaz y reglas en aethrion.html, life.js y court.js. La separación del motor nuevo está hecha, la extracción del motor antiguo es parcial.
+
+## Pruebas
+
+Con Node 24 ejecuta `node test_world.mjs` para comprobar 120 universos, conectividad, reproducibilidad, viajes, muerte y restauración de recuerdos. Las pruebas de navegador también crean campañas originales y generadas, importan la alfa 0.2, comprueban aislamiento, duplicación, eliminación, mapas táctiles y exportación.
 
 Con Python, Playwright, Chromium en /usr/bin/chromium y el historial de Git que incluye 569171b, ejecuta `python test_game.py`. Para WebKit instala sus dependencias con `python -m playwright install --with-deps webkit` y ejecuta `python test_game.py webkit`.
 
