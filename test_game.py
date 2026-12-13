@@ -32,6 +32,8 @@ with sync_playwright() as pw:
     js("action('Me llamo Diego');action('Examino la bolsa');startFight();fight('Escudo')")
     legacy = js("g")
     tab.goto(url)
+    tab.locator("#continue").click()
+    tab.wait_for_url("**/aethrion.html*")
     assert not errors, errors
     for k in legacy:
         if k != "people":
@@ -87,6 +89,73 @@ with sync_playwright() as pw:
     tab.reload()
     js("action('Esperar')")
     assert js("localStorage.getItem(key)==='bad'")
+    js("localStorage.clear()")
+    tab.goto(url)
+    def do(op):
+        tab.locator(f'[data-do="{op}"]').first.tap()
+    def state():
+        return js("JSON.parse(localStorage.getItem(localStorage.getItem('cda:last')))")
+    do("new")
+    do("classic")
+    tab.wait_for_url("**/aethrion.html*")
+    js("action('Entrenar');checkpoint()")
+    first = js("key")
+    assert js("p().xp===15")
+    tab.goto(url)
+    do("new")
+    do("classic")
+    tab.wait_for_url("**/aethrion.html*")
+    assert js("key")!=first and js("p().xp===0")
+    tab.goto(url)
+    do("manage")
+    load(saved)
+    tab.wait_for_function("document.querySelectorAll('article').length===3")
+    assert state()["elapsed"]==json.loads(saved)["elapsed"]
+    for width,name in [(390,'Luz'),(820,'Nora')]:
+        tab.set_viewport_size(dict(width=width,height=940))
+        do("home")
+        do("custom")
+        tab.fill('[name=seed]','prueba-7')
+        tab.locator('#world .primary').tap()
+        do("pick:1")
+        assert tab.input_value('[name=start]')=='1'
+        tab.fill('[name=name]',name)
+        tab.fill('[name=job]','Librera')
+        tab.locator('#hero .primary').tap()
+        tab.wait_for_selector('[data-do=work]')
+        assert js("document.documentElement.scrollWidth<=innerWidth")
+        assert state()["state"]["hero"]["name"]==name
+        if name=='Luz':
+            world=state()["world"]
+            do("work")
+            do("talk:0")
+            dest=world["towns"][1]["links"][0]
+            do("pick:"+str(dest))
+            do("go:"+str(dest))
+            assert state()["state"]["place"]==dest
+            original=state()
+            tab.reload()
+            do("continue")
+            assert state()==original
+            with tab.expect_download() as download:
+                do("backup")
+            backup=Path(download.value.path()).read_bytes()
+        else:
+            assert state()["world"]==world and state()["state"]["hours"]==0
+    do("home")
+    do("manage")
+    load(backup)
+    tab.wait_for_function("document.querySelectorAll('article').length===6")
+    assert state()==original
+    do("copy:0")
+    assert tab.locator("article").count()==7
+    do("delete:0")
+    assert tab.locator("article").count()==6
+    do("home")
+    do("new")
+    do("random")
+    tab.locator('#hero .primary').tap()
+    tab.wait_for_selector('[data-do=work]')
     assert not errors, errors
     print(browser.browser_type.name, "OK")
     browser.close()

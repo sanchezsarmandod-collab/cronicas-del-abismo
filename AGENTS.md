@@ -4,7 +4,7 @@ Actúa como desarrollador principal de este videojuego. Trabaja directamente sob
 
 ## 1. Visión del proyecto
 
-Desarrollar un RPG de mundo abierto extremadamente inmersivo, combinando elementos de:
+Desarrollar un motor universal de RPG y simulación de vida de mundo abierto extremadamente inmersivo, combinando elementos de:
 
 * Old Greg’s Tavern: narrativa dinámica e inteligencia artificial.
 * Crusader Kings III: rasgos individuales, relaciones, familias, dinastías, política e intrigas.
@@ -103,7 +103,7 @@ Regla básica: D20 + modificadores contra una dificultad.
 
 No favorecer injustamente al jugador.
 
-Configuración inicial:
+Configuración inicial del escenario Aethrion:
 
 * Dificultad normal.
 * Ambientación de fantasía oscura, épica y política.
@@ -127,7 +127,7 @@ Incluir inspectores visuales de personajes y objetos, retratos grandes, miniatur
 
 Evitar que el juego parezca simplemente un chatbot con botones.
 
-## 9. Canon del mundo
+## 9. Canon exclusivo del escenario opcional Aethrion
 
 Continente: Aethrion.
 
@@ -165,15 +165,21 @@ Comprobar errores de JavaScript, navegación, almacenamiento, importación de pa
 
 Trabajar mediante cambios incrementales, commits y pull requests.
 
-## Primera tarea
+## 11. Campañas independientes · prioridad sobre las instrucciones anteriores
 
-1. Guarda estas instrucciones en AGENTS.md en la raíz del repositorio.
-2. Audita el código actual de index.html.
-3. Crea un documento ROADMAP.md con las fases de desarrollo y su estado real.
-4. Implementa la siguiente actualización visual: retratos individuales persistentes, iconos diferenciados de inventario, inspector de objetos y fichas de NPC inspiradas en CK3.
-5. Mejora la autonomía de los NPC mediante rutinas, objetivos, memoria y conversaciones espontáneas.
-6. Conserva el combate, el inventario, las estadísticas, el canon y los guardados existentes.
-7. Ejecuta pruebas y corrige errores.
-8. Crea un pull request con los cambios.
+Ningún protagonista, mapa, clase, NPC, evento ni historia es obligatorio. Mantener a Diego, Nocthar y Aethrion únicamente como escenario prediseñado opcional compatible con todas sus partidas anteriores.
 
-No te limites a describir cómo desarrollar el juego: implementa código funcional. Si una funcionalidad resulta demasiado grande para una sola actualización, divídela en etapas y documenta lo pendiente.
+El menú incluye Nueva partida, Continuar partida, Administrar campañas, Importar y exportar partidas, Configuración y Mundos personalizados. Aislar universo, personajes, historial, semilla, guardado y checkpoint por campaña.
+
+### Creación
+Ofrecer azar y texto libre. Configurar nombre, edad, género, apariencia, raza y subraza, cultura, religión, clase, profesión opcional, personalidad, herencia, atributos, talentos, habilidades, origen familiar y socioeconómico, trasfondo, relaciones, recursos, pertenencias, compañero opcional, nacimiento e inicio. Las decisiones afectan reglas y narrativa. Permitir vidas ordinarias sin poderes, profecías ni linajes excepcionales.
+
+### Universos
+Ofrecer escenarios, generación completamente aleatoria y mundos personalizados. Configurar tamaño, ambientación, magia, hostilidad, densidad poblacional, tecnología, complejidad política, dificultad, ritmo narrativo y muerte.
+
+Generar por semillas reproducibles continentes, islas, mares, ríos, montañas, biomas, clima y recursos. Usar un grafo funcional de territorios conectados. La geografía afecta economía, política, viaje y cultura. Construir reinos, fronteras, ciudades, aldeas, comercio, culturas, religiones, facciones, sistemas políticos y económicos, familias, dinastías, gobernantes, habitantes, criaturas, especies, ecosistemas, ruinas, mazmorras y lugares de interés.
+
+Simular historia previa configurable, guerras, alianzas y conflictos con consecuencias coherentes. Los habitantes tienen parentescos, recuerdos, acontecimientos, rivalidades, profesiones y relaciones anteriores al encuentro.
+
+### Arquitectura
+Separar reglas, generación de mundos, creación de personajes, estado por campaña, narrativa, simulación de NPC, persistencia y presentación. Usar identificadores persistentes y semillas versionadas. Aislar el contenido de escenarios del motor. Mantener ejecución en cliente, sin servidor obligatorio, y pruebas de Safari y iPad.

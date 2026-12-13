@@ -1,3 +1,11 @@
+# Alfa 0.3 · Atlas de campañas
+
+- Menú, espacios independientes y gestión de copias JSON.
+- Escenario clásico opcional y compatibilidad con claves, partidas y checkpoints anteriores.
+- Creador editable, azar, generador por semilla, antecedentes y rutas interactivas.
+- Primer ciclo de vida procedural con trabajo, viajes, peligro, conversación y descanso.
+- Validación de conectividad y corrección de coordenadas fraccionarias en mapas de 16 localidades.
+
 # Alfa 0.2 · El Cuervo Ciego
 
 - En Personajes, toca un retrato para consultar rasgos, actividad visible, objetivo, vínculos y recuerdos. Conversar cuesta dos minutos. La desconfianza de Elira eleva la dificultad de persuasión hasta ganar confianza.
